@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
@@ -13,6 +13,7 @@ import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { DAY_LABELS, SERVICE_LABELS } from '../../../shared/pipes/status';
 import { StateComponent } from '../../../shared/ui/state/state.component';
 import { mapsUrl, todayHours, whatsappUrl } from '../agency-utils';
+import { reloadOn } from '../../../shared/reload-on';
 
 /** Fiche publique d'une agence : contacts, horaires, services, prochains départs. */
 @Component({
@@ -40,7 +41,10 @@ export class AgencyComponent {
   protected readonly today = localDate();
 
   constructor() {
-    effect(() => void this.load(this.slug()));
+    reloadOn(
+      () => this.slug(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(slug: string): Promise<void> {

@@ -1,10 +1,16 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { Api } from '../../../api/api';
-import { choosePayLater, createPayment, getMyBooking, getPayLaterOffer, listPaymentProviders } from '../../../api/functions';
+import {
+  choosePayLater,
+  createPayment,
+  getMyBooking,
+  getPayLaterOffer,
+  listPaymentProviders,
+} from '../../../api/functions';
 import { BookingDetail, PayLaterAgency, PayLaterOffer, ProviderInfo } from '../../../api/models';
 import { apiErrorMessage } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/notify/toast.service';
@@ -12,11 +18,20 @@ import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { CountdownComponent } from '../../../shared/ui/countdown/countdown.component';
 import { BookingStepsComponent } from '../sections/booking-steps/booking-steps.component';
 import { StateComponent } from '../../../shared/ui/state/state.component';
+import { reloadOn } from '../../../shared/reload-on';
 
 /** Paiement d'une réservation en attente (redirection vers l'agrégateur). */
 @Component({
   selector: 'bv-payment',
-  imports: [BookingStepsComponent, StateComponent, CountdownComponent, FormsModule, RouterLink, DatePipe, MoneyPipe],
+  imports: [
+    BookingStepsComponent,
+    StateComponent,
+    CountdownComponent,
+    FormsModule,
+    RouterLink,
+    DatePipe,
+    MoneyPipe,
+  ],
   templateUrl: './payment.component.html',
   styleUrl: './payment.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,7 +62,10 @@ export class PaymentComponent {
   );
 
   constructor() {
-    effect(() => void this.load(this.id()));
+    reloadOn(
+      () => this.id(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(id: string): Promise<void> {
@@ -91,10 +109,16 @@ export class PaymentComponent {
       const payment = await this.api.invoke(createPayment, {
         id: b.id,
         'Idempotency-Key': this.idempotencyKey(b.id),
-        body: { provider: this.provider(), method: this.method() as 'mobile_money' | 'card', payer_phone: this.payerPhone() },
+        body: {
+          provider: this.provider(),
+          method: this.method() as 'mobile_money' | 'card',
+          payer_phone: this.payerPhone(),
+        },
       });
       if (payment.provider === 'mock' || !payment.checkout_url) {
-        await this.router.navigate(['/reservation', b.id, 'confirmation'], { queryParams: { paiement: payment.id } });
+        await this.router.navigate(['/reservation', b.id, 'confirmation'], {
+          queryParams: { paiement: payment.id },
+        });
       } else {
         window.location.assign(payment.checkout_url);
       }
@@ -119,7 +143,9 @@ export class PaymentComponent {
     this.choosing.set(true);
     try {
       const updated = await this.api.invoke(choosePayLater, { id: b.id });
-      this.toast.success(`Places réservées : à payer en agence avant le ${new Date(updated.pay_by ?? '').toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}.`);
+      this.toast.success(
+        `Places réservées : à payer en agence avant le ${new Date(updated.pay_by ?? '').toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}.`,
+      );
       await this.router.navigate(['/compte/reservations', b.id]);
     } catch (err) {
       this.toast.error(apiErrorMessage(err));

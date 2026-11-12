@@ -1,13 +1,5 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -35,6 +27,7 @@ import {
   DepartureFormComponent,
   DepartureFormResult,
 } from '../departure-form/departure-form.component';
+import { reloadOn } from '../../../shared/reload-on';
 
 type Target = 'boarding' | 'departed' | 'arrived' | 'cancelled';
 
@@ -201,7 +194,10 @@ export class DepartureDetailComponent {
   });
 
   constructor() {
-    effect(() => void this.load(this.id()));
+    reloadOn(
+      () => this.id(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(id: string): Promise<void> {

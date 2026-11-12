@@ -1,13 +1,5 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -21,6 +13,7 @@ import { INCIDENT_CATEGORY_LABELS, INCIDENT_SUBJECT_LABELS } from '../../../shar
 import { StateComponent } from '../../../shared/ui/state/state.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import { ApiUrlPipe } from '../../../shared/pipes/api-url.pipe';
+import { reloadOn } from '../../../shared/reload-on';
 
 type Status = 'open' | 'in_progress' | 'resolved' | 'rejected';
 type Priority = 'low' | 'normal' | 'high' | 'urgent';
@@ -70,7 +63,10 @@ export class IncidentDetailComponent {
   protected readonly events = computed(() => [...(this.incident()?.events ?? [])].reverse());
 
   constructor() {
-    effect(() => void this.load(this.id()));
+    reloadOn(
+      () => this.id(),
+      (v) => this.load(v),
+    );
     if (this.auth.hasRole('company_admin', 'agency_manager')) {
       this.api.invoke(listStaff).then(
         (s) => this.staff.set(s.filter((x) => x.is_active)),

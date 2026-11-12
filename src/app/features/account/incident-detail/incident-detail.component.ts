@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../../../core/http/api-error';
 import { INCIDENT_CATEGORY_LABELS } from '../../../shared/pipes/status';
 import { StateComponent } from '../../../shared/ui/state/state.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
+import { reloadOn } from '../../../shared/reload-on';
 
 /** Réclamation du client : échanges avec le service client. */
 @Component({
@@ -36,7 +37,10 @@ export class MyIncidentComponent {
   });
 
   constructor() {
-    effect(() => void this.load(this.id()));
+    reloadOn(
+      () => this.id(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(id: string): Promise<void> {
@@ -58,7 +62,9 @@ export class MyIncidentComponent {
     }
     this.sending.set(true);
     try {
-      this.incident.set(await this.api.invoke(commentMyIncident, { id: this.id(), body: { message: msg } }));
+      this.incident.set(
+        await this.api.invoke(commentMyIncident, { id: this.id(), body: { message: msg } }),
+      );
       this.message.set('');
     } catch (err) {
       this.error.set(apiErrorMessage(err));

@@ -1,13 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -38,6 +30,7 @@ import { StateComponent } from '../../../shared/ui/state/state.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import { TimelineComponent, TimelineItem } from '../../../shared/ui/timeline/timeline.component';
 import { API_URL } from '../../../core/http/api-url';
+import { reloadOn } from '../../../shared/reload-on';
 
 /** Fiche colis : informations, actions selon l'étape (affectation, chargement, réception, remise) et historique. */
 @Component({
@@ -130,7 +123,10 @@ export class ParcelDetailComponent {
   });
 
   constructor() {
-    effect(() => void this.load(this.id()));
+    reloadOn(
+      () => this.id(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(id: string): Promise<void> {

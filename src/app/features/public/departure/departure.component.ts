@@ -1,10 +1,24 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Api } from '../../../api/api';
-import { checkPromoCode, createBooking, getPublicDeparture, listMyLoyalty } from '../../../api/functions';
+import {
+  checkPromoCode,
+  createBooking,
+  getPublicDeparture,
+  listMyLoyalty,
+} from '../../../api/functions';
 import { Account, DepartureDetail, PassengerInput } from '../../../api/models';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { apiErrorMessage, apiErrorStatus } from '../../../core/http/api-error';
@@ -14,6 +28,7 @@ import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { SeatMapComponent } from '../../../shared/ui/seat-map/seat-map.component';
 import { BookingStepsComponent } from '../sections/booking-steps/booking-steps.component';
 import { StateComponent } from '../../../shared/ui/state/state.component';
+import { reloadOn } from '../../../shared/reload-on';
 
 type Mode = 'manual' | 'auto';
 
@@ -35,7 +50,15 @@ export function seqParam(v: string | undefined): number | undefined {
 /** Choix des sièges, des passagers et création de la réservation. */
 @Component({
   selector: 'bv-departure',
-  imports: [BookingStepsComponent, SeatMapComponent, StateComponent, ReactiveFormsModule, FormsModule, DatePipe, MoneyPipe],
+  imports: [
+    BookingStepsComponent,
+    SeatMapComponent,
+    StateComponent,
+    ReactiveFormsModule,
+    FormsModule,
+    DatePipe,
+    MoneyPipe,
+  ],
   templateUrl: './departure.component.html',
   styleUrl: './departure.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,7 +116,9 @@ export class DepartureComponent {
 
   protected readonly cells = computed(() => {
     const map = new Map((this.departure()?.seat_map.cells ?? []).map((c) => [c.id, c]));
-    return this.selectedSeats().map((id) => map.get(id)).filter((c) => !!c);
+    return this.selectedSeats()
+      .map((id) => map.get(id))
+      .filter((c) => !!c);
   });
 
   protected readonly passengerCount = computed(() =>
@@ -108,10 +133,18 @@ export class DepartureComponent {
     }
     const codeOf = new Map((d.categories ?? []).map((c) => [c.id, c.code]));
     if (this.mode() === 'manual') {
-      return this.cells().map((c) => ({ price: c?.price ?? 0, code: codeOf.get(c?.category_id ?? '') ?? '' }));
+      return this.cells().map((c) => ({
+        price: c?.price ?? 0,
+        code: codeOf.get(c?.category_id ?? '') ?? '',
+      }));
     }
-    const cat = d.categories?.find((c) => c.code === this.prefCategory()) ?? d.categories?.find((c) => c.price === d.base_price);
-    return Array.from({ length: this.autoCount() }, () => ({ price: cat?.price ?? d.base_price, code: cat?.code ?? '' }));
+    const cat =
+      d.categories?.find((c) => c.code === this.prefCategory()) ??
+      d.categories?.find((c) => c.price === d.base_price);
+    return Array.from({ length: this.autoCount() }, () => ({
+      price: cat?.price ?? d.base_price,
+      code: cat?.code ?? '',
+    }));
   });
 
   /** Remise « réservez tôt » sur les premières places, dans la limite du quota restant. */
@@ -127,12 +160,20 @@ export class DepartureComponent {
 
   protected readonly estimate = computed(() => {
     const gross = this.seatPrices().reduce((sum, s) => sum + s.price, 0);
-    return Math.max(0, gross - this.earlyBird() - (this.promo()?.valid ? this.promo()!.discount : 0));
+    return Math.max(
+      0,
+      gross - this.earlyBird() - (this.promo()?.valid ? this.promo()!.discount : 0),
+    );
   });
 
   // Code promo : vérifié à la demande, confirmé à la réservation.
   protected readonly promoInput = signal('');
-  protected readonly promo = signal<{ code: string; valid: boolean; message: string; discount: number } | null>(null);
+  protected readonly promo = signal<{
+    code: string;
+    valid: boolean;
+    message: string;
+    discount: number;
+  } | null>(null);
   protected readonly checkingPromo = signal(false);
 
   protected async applyPromo(): Promise<void> {
@@ -141,15 +182,29 @@ export class DepartureComponent {
     if (!d || code.length < 3) {
       return;
     }
-    const codes = this.seatPrices().map((s) => s.code).filter((c) => !!c);
+    const codes = this.seatPrices()
+      .map((s) => s.code)
+      .filter((c) => !!c);
     if (codes.length === 0) {
-      this.promo.set({ code, valid: false, message: 'Choisissez d’abord vos places.', discount: 0 });
+      this.promo.set({
+        code,
+        valid: false,
+        message: 'Choisissez d’abord vos places.',
+        discount: 0,
+      });
       return;
     }
     this.checkingPromo.set(true);
     try {
-      const r = await this.api.invoke(checkPromoCode, { body: { departure_id: d.id, code, category_codes: codes } });
-      this.promo.set({ code, valid: r.valid, message: r.valid ? (r.description ?? r.message) : r.message, discount: r.discount });
+      const r = await this.api.invoke(checkPromoCode, {
+        body: { departure_id: d.id, code, category_codes: codes },
+      });
+      this.promo.set({
+        code,
+        valid: r.valid,
+        message: r.valid ? (r.description ?? r.message) : r.message,
+        discount: r.discount,
+      });
     } catch (err) {
       this.promo.set({ code, valid: false, message: apiErrorMessage(err), discount: 0 });
     } finally {
@@ -173,10 +228,18 @@ export class DepartureComponent {
       this.seatPrices();
       const p = untracked(this.promo);
       if (p?.valid) {
-        this.promo.set({ ...p, valid: false, message: 'Places modifiées : cliquez à nouveau sur « Appliquer ».', discount: 0 });
+        this.promo.set({
+          ...p,
+          valid: false,
+          message: 'Places modifiées : cliquez à nouveau sur « Appliquer ».',
+          discount: 0,
+        });
       }
     });
-    effect(() => void this.load(this.id(), false, seqParam(this.montee()), seqParam(this.descente())));
+    reloadOn(
+      () => [this.id(), seqParam(this.montee()), seqParam(this.descente())] as const,
+      ([id, boarding, alighting]) => this.load(id, false, boarding, alighting),
+    );
     // Un champ « nom » par passager, conservé si le nombre change.
     effect(() => {
       const n = this.passengerCount();
@@ -185,8 +248,13 @@ export class DepartureComponent {
     effect(() => {
       const me = this.auth.me()?.customer;
       if (me) {
-        this.contact.patchValue({ name: me.full_name, phone: me.phone ?? '', email: me.email ?? '' }, { emitEvent: false });
-        this.names.update((list) => (list.length > 0 && !list[0] ? [me.full_name, ...list.slice(1)] : list));
+        this.contact.patchValue(
+          { name: me.full_name, phone: me.phone ?? '', email: me.email ?? '' },
+          { emitEvent: false },
+        );
+        this.names.update((list) =>
+          list.length > 0 && !list[0] ? [me.full_name, ...list.slice(1)] : list,
+        );
       }
     });
   }
@@ -209,7 +277,11 @@ export class DepartureComponent {
       alighting = d.stops.find((s) => s.can_alight && s.seq > boarding)?.seq ?? -1;
     }
     this.promo.set(null);
-    await this.router.navigate([], { relativeTo: this.route, queryParams: { montee: boarding, descente: alighting }, replaceUrl: true });
+    await this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { montee: boarding, descente: alighting },
+      replaceUrl: true,
+    });
   }
 
   protected async submit(): Promise<void> {
@@ -220,7 +292,9 @@ export class DepartureComponent {
     if (!this.auth.isCustomer()) {
       this.saveDraft();
       await this.router.navigate(['/connexion'], {
-        queryParams: { retour: `/departs/${d.id}?montee=${d.boarding_seq}&descente=${d.alighting_seq}` },
+        queryParams: {
+          retour: `/departs/${d.id}?montee=${d.boarding_seq}&descente=${d.alighting_seq}`,
+        },
       });
       return;
     }
@@ -287,14 +361,21 @@ export class DepartureComponent {
     }
   }
 
-  private async load(id: string, keepSelection = false, boarding?: number, alighting?: number): Promise<void> {
+  private async load(
+    id: string,
+    keepSelection = false,
+    boarding?: number,
+    alighting?: number,
+  ): Promise<void> {
     const changingTrip = !keepSelection && this.departure()?.id === id;
     this.loading.set(!keepSelection && !changingTrip);
     this.error.set(null);
     try {
       const d = await this.api.invoke(getPublicDeparture, { id, boarding, alighting });
       this.departure.set(d);
-      const free = new Set((d.seat_map.cells).filter((c) => c.state === 'available').map((c) => c.id));
+      const free = new Set(
+        d.seat_map.cells.filter((c) => c.state === 'available').map((c) => c.id),
+      );
       if (keepSelection || changingTrip) {
         this.selectedSeats.update((ids) => ids.filter((s) => free.has(s)));
       } else {
@@ -317,7 +398,12 @@ export class DepartureComponent {
 
   /** Conserve le choix pendant la connexion par SMS. */
   private saveDraft(): void {
-    const draft: Draft = { mode: this.mode(), seats: this.selectedSeats(), names: this.names(), count: this.autoCount() };
+    const draft: Draft = {
+      mode: this.mode(),
+      seats: this.selectedSeats(),
+      names: this.names(),
+      count: this.autoCount(),
+    };
     sessionStorage.setItem(this.draftKey(), JSON.stringify(draft));
   }
 

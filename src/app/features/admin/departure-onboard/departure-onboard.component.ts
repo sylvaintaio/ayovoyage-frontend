@@ -1,14 +1,29 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Api } from '../../../api/api';
-import { getDepartureOnboard, handOverOnboardCash, listAgencies, resolveOnboardIssue, setOnboardQuota } from '../../../api/functions';
+import {
+  getDepartureOnboard,
+  handOverOnboardCash,
+  listAgencies,
+  resolveOnboardIssue,
+  setOnboardQuota,
+} from '../../../api/functions';
 import { Agency, DepartureStop, OnboardSummary } from '../../../api/models';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { apiErrorMessage } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/notify/toast.service';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
+import { reloadOn } from '../../../shared/reload-on';
 
 /**
  * Vente à bord d'un départ : places réservées au contrôleur, ventes (en ligne et sans réseau),
@@ -40,11 +55,14 @@ export class DepartureOnboardComponent {
   protected readonly agencyId = signal('');
   protected readonly resolution = signal<Record<string, string>>({});
 
-  protected readonly canPlan = this.auth.hasRole('company_admin') || this.auth.hasRole('agency_manager');
+  protected readonly canPlan =
+    this.auth.hasRole('company_admin') || this.auth.hasRole('agency_manager');
   protected readonly canReceive = this.canPlan || this.auth.hasRole('cashier');
   /** Personnel du siège : choisit l'agence qui reçoit la caisse. */
   protected readonly needsAgency = !this.auth.me()?.staff?.agency_id;
-  protected readonly open = computed(() => !['arrived', 'cancelled'].includes(this.departureStatus()));
+  protected readonly open = computed(
+    () => !['arrived', 'cancelled'].includes(this.departureStatus()),
+  );
   protected readonly gap = computed(() => {
     const d = this.data();
     const c = this.counted();
@@ -52,7 +70,10 @@ export class DepartureOnboardComponent {
   });
 
   constructor() {
-    effect(() => void this.load(this.departureId()));
+    reloadOn(
+      () => this.departureId(),
+      (v) => this.load(v),
+    );
     if (this.needsAgency) {
       this.api.invoke(listAgencies).then(
         (list) => this.agencies.set(list.filter((a) => a.is_active)),
@@ -87,10 +108,17 @@ export class DepartureOnboardComponent {
 
   protected async saveQuota(): Promise<void> {
     await this.run(async () => {
-      const d = await this.api.invoke(setOnboardQuota, { id: this.departureId(), body: { seats: this.quota() } });
+      const d = await this.api.invoke(setOnboardQuota, {
+        id: this.departureId(),
+        body: { seats: this.quota() },
+      });
       this.data.set(d);
       const got = d.quota_seats.length;
-      this.toast.success(got < this.quota() ? `${got} place(s) seulement : le car est presque plein.` : 'Places réservées mises à jour.');
+      this.toast.success(
+        got < this.quota()
+          ? `${got} place(s) seulement : le car est presque plein.`
+          : 'Places réservées mises à jour.',
+      );
       this.quota.set(got);
     });
   }
@@ -132,7 +160,11 @@ export class DepartureOnboardComponent {
     }
     await this.run(async () => {
       this.data.set(
-        await this.api.invoke(resolveOnboardIssue, { id: this.departureId(), issue_id: issueId, body: { resolution: text } }),
+        await this.api.invoke(resolveOnboardIssue, {
+          id: this.departureId(),
+          issue_id: issueId,
+          body: { resolution: text },
+        }),
       );
     });
   }

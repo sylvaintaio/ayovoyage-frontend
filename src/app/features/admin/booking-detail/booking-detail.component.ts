@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
@@ -24,6 +24,7 @@ import { CollectDialogComponent } from '../collect/collect-dialog/collect-dialog
 import { BookingBaggageComponent } from './booking-baggage/booking-baggage.component';
 import { CounterChangeComponent } from './counter-change/counter-change.component';
 import { ApiUrlPipe } from '../../../shared/pipes/api-url.pipe';
+import { reloadOn } from '../../../shared/reload-on';
 
 @Component({
   selector: 'bv-admin-booking-detail',
@@ -82,7 +83,10 @@ export class AdminBookingDetailComponent {
   );
 
   constructor() {
-    effect(() => void this.load(this.id()));
+    reloadOn(
+      () => this.id(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(id: string): Promise<void> {

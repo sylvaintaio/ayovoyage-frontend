@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Api } from '../../../api/api';
@@ -8,6 +8,7 @@ import { PublicTracking } from '../../../api/models';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { TimelineComponent, TimelineItem } from '../../../shared/ui/timeline/timeline.component';
+import { reloadOn } from '../../../shared/reload-on';
 
 /** Grandes étapes affichées dans la barre de progression. */
 const STAGES = [
@@ -40,11 +41,21 @@ export class ParcelTrackingComponent {
     return STAGES.findIndex((st) => st.statuses.includes(s));
   });
   protected readonly steps = computed<TimelineItem[]>(() =>
-    [...(this.parcel()?.steps ?? [])].reverse().map((e, i) => ({ label: e.label, at: e.created_at, place: e.place, tone: i === 0 ? 'current' : 'done' })),
+    [...(this.parcel()?.steps ?? [])]
+      .reverse()
+      .map((e, i) => ({
+        label: e.label,
+        at: e.created_at,
+        place: e.place,
+        tone: i === 0 ? 'current' : 'done',
+      })),
   );
 
   constructor() {
-    effect(() => void this.load(this.numero()));
+    reloadOn(
+      () => this.numero(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(numero: string): Promise<void> {

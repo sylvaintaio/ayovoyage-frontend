@@ -1,14 +1,21 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { Api } from '../../../api/api';
-import { changeMyBooking, getMyBooking, getMyBookingPolicy, listChangeDepartures, quoteBookingChange } from '../../../api/functions';
+import {
+  changeMyBooking,
+  getMyBooking,
+  getMyBookingPolicy,
+  listChangeDepartures,
+  quoteBookingChange,
+} from '../../../api/functions';
 import { BookingDetail, BookingPolicy, ChangeCandidate, ChangeQuote } from '../../../api/models';
 import { apiErrorMessage } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/notify/toast.service';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { StateComponent } from '../../../shared/ui/state/state.component';
+import { reloadOn } from '../../../shared/reload-on';
 
 interface Day {
   iso: string;
@@ -65,10 +72,15 @@ export class BookingChangeComponent {
     const end = this.policy()?.change.window_end;
     return end ? changeDays(new Date(end)) : [];
   });
-  protected readonly passengers = computed(() => this.booking()?.seats.filter((s) => s.status === 'sold') ?? []);
+  protected readonly passengers = computed(
+    () => this.booking()?.seats.filter((s) => s.status === 'sold') ?? [],
+  );
 
   constructor() {
-    effect(() => void this.load(this.id()));
+    reloadOn(
+      () => this.id(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(id: string): Promise<void> {
@@ -102,7 +114,9 @@ export class BookingChangeComponent {
     this.quoteError.set(null);
     this.searching.set(true);
     try {
-      this.departures.set(await this.api.invoke(listChangeDepartures, { id: this.id(), date: iso }));
+      this.departures.set(
+        await this.api.invoke(listChangeDepartures, { id: this.id(), date: iso }),
+      );
     } catch (err) {
       this.departures.set([]);
       this.toast.error(apiErrorMessage(err));
@@ -117,7 +131,9 @@ export class BookingChangeComponent {
     this.quoteError.set(null);
     this.quoting.set(true);
     try {
-      this.quote.set(await this.api.invoke(quoteBookingChange, { id: this.id(), body: { departure_id: d.id } }));
+      this.quote.set(
+        await this.api.invoke(quoteBookingChange, { id: this.id(), body: { departure_id: d.id } }),
+      );
     } catch (err) {
       this.quoteError.set(apiErrorMessage(err));
     } finally {
@@ -132,7 +148,10 @@ export class BookingChangeComponent {
     }
     this.submitting.set(true);
     try {
-      const nb = await this.api.invoke(changeMyBooking, { id: this.id(), body: { departure_id: d.id } });
+      const nb = await this.api.invoke(changeMyBooking, {
+        id: this.id(),
+        body: { departure_id: d.id },
+      });
       if (nb.status === 'pending') {
         await this.router.navigate(['/reservation', nb.id, 'paiement']);
       } else {

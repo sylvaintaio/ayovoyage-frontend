@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -9,6 +9,7 @@ import { Invitation } from '../../../api/models';
 import { apiErrorMessage } from '../../../core/http/api-error';
 import { StarRatingComponent } from '../../../shared/ui/star-rating/star-rating.component';
 import { StateComponent } from '../../../shared/ui/state/state.component';
+import { reloadOn } from '../../../shared/reload-on';
 
 /** Avis sur un voyage, depuis le lien personnel reçu après l'arrivée (sans connexion). */
 @Component({
@@ -39,7 +40,10 @@ export class ReviewComponent {
   protected readonly consent = signal(true);
 
   constructor() {
-    effect(() => void this.load(this.token()));
+    reloadOn(
+      () => this.token(),
+      (v) => this.load(v),
+    );
   }
 
   protected async load(token: string): Promise<void> {
