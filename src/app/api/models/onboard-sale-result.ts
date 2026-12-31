@@ -13,4 +13,9 @@ export interface OnboardSaleResult {
   price_gap?: number;
   result: 'recorded' | 'duplicate' | 'issue' | 'awaiting_payment';
   seat_changed?: boolean;
+
+  /**
+   * Lien du billet : page /billet/{jeton} du site
+   */
+  ticket_token?: string;
 }

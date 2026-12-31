@@ -19,6 +19,11 @@ export interface OnboardSaleInput {
    * Hors connexion : montant encaissé par le contrôleur
    */
   collected?: number;
+
+  /**
+   * Facultatif : billet par e-mail ; achat rattaché au compte de cette adresse
+   */
+  contact_email?: string;
   contact_name?: string;
 
   /**
@@ -41,4 +46,9 @@ export interface OnboardSaleInput {
    * Heure réelle de la vente (plafonnée à l'heure du serveur)
    */
   sold_at: string;
+
+  /**
+   * Jeton du lien du billet, tiré au hasard par le téléphone (32 caractères hexadécimaux) : QR code affiché même sans réseau. Absent : créé par le serveur
+   */
+  ticket_token?: string;
 }

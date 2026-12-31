@@ -46,6 +46,11 @@ export const PUBLIC_ROUTES: Routes = [
     loadComponent: () => import('./public-trip/public-trip.component').then((m) => m.PublicTripComponent),
   },
   {
+    path: 'billet/:token',
+    title: 'Mon billet',
+    loadComponent: () => import('./onboard-ticket/onboard-ticket.component').then((m) => m.OnboardTicketComponent),
+  },
+  {
     path: 'avis/:token',
     title: 'Votre avis',
     loadComponent: () => import('./review/review.component').then((m) => m.ReviewComponent),

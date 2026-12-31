@@ -363,12 +363,16 @@ export type { ChoosePayLater$Params as ChoosePayLater$Params } from './fn/reserv
 export { choosePayLater as choosePayLater } from './fn/reservations/choose-pay-later';
 export type { GetMyBookingPolicy$Params as GetMyBookingPolicy$Params } from './fn/reservations/get-my-booking-policy';
 export { getMyBookingPolicy as getMyBookingPolicy } from './fn/reservations/get-my-booking-policy';
+export type { ClaimOnboardTicket$Params as ClaimOnboardTicket$Params } from './fn/public-recherche-de-departs/claim-onboard-ticket';
+export { claimOnboardTicket as claimOnboardTicket } from './fn/public-recherche-de-departs/claim-onboard-ticket';
 export type { GetMyBookingTrip$Params as GetMyBookingTrip$Params } from './fn/public-recherche-de-departs/get-my-booking-trip';
 export { getMyBookingTrip as getMyBookingTrip } from './fn/public-recherche-de-departs/get-my-booking-trip';
 export type { SearchDepartures$Params as SearchDepartures$Params } from './fn/public-recherche-de-departs/search-departures';
 export { searchDepartures as searchDepartures } from './fn/public-recherche-de-departs/search-departures';
 export type { GetPublicDeparture$Params as GetPublicDeparture$Params } from './fn/public-recherche-de-departs/get-public-departure';
 export { getPublicDeparture as getPublicDeparture } from './fn/public-recherche-de-departs/get-public-departure';
+export type { GetPublicTicket$Params as GetPublicTicket$Params } from './fn/public-recherche-de-departs/get-public-ticket';
+export { getPublicTicket as getPublicTicket } from './fn/public-recherche-de-departs/get-public-ticket';
 export type { GetPublicTrip$Params as GetPublicTrip$Params } from './fn/public-recherche-de-departs/get-public-trip';
 export { getPublicTrip as getPublicTrip } from './fn/public-recherche-de-departs/get-public-trip';
 export type { GetMe$Params as GetMe$Params } from './fn/mon-compte/get-me';
