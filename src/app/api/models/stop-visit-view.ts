@@ -14,7 +14,7 @@ export interface StopVisitView {
    */
   mocked?: boolean;
   note?: string;
-  reason: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'traffic' | 'other';
+  reason: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'dropoff' | 'pickup' | 'traffic' | 'other';
 
   /**
    * Arrêt prévu ; absent : arrêt imprévu

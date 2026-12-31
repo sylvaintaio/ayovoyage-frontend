@@ -15,7 +15,7 @@
   </div>
 
   @if (trip(); as t) {
-    <p class="alert" [class.alert--warning]="t.departure_status === 'cancelled' || current()?.reason" [class.alert--info]="t.departure_status !== 'cancelled' && !current()?.reason" aria-live="polite">
+    <p class="alert" [class.alert--warning]="t.departure_status === 'cancelled' || current()?.incident" [class.alert--info]="t.departure_status !== 'cancelled' && !current()?.incident" aria-live="polite">
       @if (t.departure_status === 'cancelled') {
         Ce départ est annulé.
       } @else if (finished()) {
@@ -23,8 +23,11 @@
       } @else if (current(); as c) {
         @if (c.stop) {
           Le car est à <strong>{{ c.stop.stop_name }}</strong> depuis {{ c.visit?.arrived_at | date: 'HH:mm' }}.
+          @if (pauseEnd(); as end) {
+            Pause de {{ c.stop.pause_minutes }} min, départ vers {{ end | date: 'HH:mm' }}.
+          }
         } @else {
-          Arrêt imprévu depuis {{ c.visit?.arrived_at | date: 'HH:mm' }} : <strong>{{ c.reason }}</strong>.
+          {{ c.incident ? 'Arrêt imprévu depuis' : 'Arrêt depuis' }} {{ c.visit?.arrived_at | date: 'HH:mm' }} : <strong>{{ c.reason }}</strong>.
         }
       } @else if (!started()) {
         Le car n’est pas encore parti.
@@ -47,11 +50,11 @@
 
     <ol class="trip">
       @for (e of entries(); track e.id) {
-        <li class="trip__item" [class.trip__item--done]="e.visit" [class.trip__item--unplanned]="!e.stop">
+        <li class="trip__item" [class.trip__item--done]="e.visit" [class.trip__item--unplanned]="e.incident">
           <span class="trip__dot" aria-hidden="true"></span>
           <div>
             <p class="trip__name">
-              <span class="strong">{{ e.stop ? e.stop.stop_name : 'Arrêt imprévu : ' + e.reason }}</span>
+              <span class="strong">{{ e.stop ? e.stop.stop_name : (e.incident ? 'Arrêt imprévu : ' : '') + e.reason }}</span>
               @if (e === current() && !finished()) {
                 <span class="badge badge--success">Le car est ici</span>
               }
@@ -65,6 +68,12 @@
             <p class="small muted">
               @if (e.stop) {
                 <span>Prévu {{ e.stop.scheduled_at | date: 'HH:mm' }}</span>
+                @if (e.stop.pause_minutes) {
+                  <span>Pause {{ e.stop.pause_minutes }} min</span>
+                }
+                @if (e.skipped) {
+                  <span>Passé sans arrêt</span>
+                }
               }
               @if (e.visit) {
                 <span>Arrivé {{ e.visit.arrived_at | date: 'HH:mm' }}</span>

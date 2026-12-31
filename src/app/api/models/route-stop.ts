@@ -6,7 +6,7 @@ export interface RouteStop {
   can_alight: boolean;
 
   /**
-   * Montée sur réservation (agences)
+   * Montée sur réservation, en agence ou à un point d'arrêt de la route
    */
   can_board: boolean;
   city_id: string;

@@ -2,7 +2,7 @@
   <div>
     <h1>Points d'arrêt</h1>
     <p class="muted">
-      Agences (montée et descente) et lieux en bord de route où les voyageurs descendent.
+      Agences et lieux en bord de route où le car prend et dépose des voyageurs. La montée se règle sur chaque ligne.
     </p>
   </div>
   <button type="button" class="btn btn--primary" (click)="edit('new')">
@@ -78,7 +78,13 @@
             <option [value]="c.id">{{ c.name }}</option>
           }
         </select>
-        @if (current !== 'new') {
+        @if (current === 'new') {
+          <div class="cluster">
+            <input class="input" aria-label="Nouvelle ville ou village" placeholder="Ville ou village absent ?" maxlength="80"
+              [value]="newCity()" (input)="newCity.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); addCity()" />
+            <button type="button" class="btn btn--sm" (click)="addCity()">Ajouter</button>
+          </div>
+        } @else {
           <span class="field__hint"
             >La ville ne change pas : des billets peuvent y faire référence.</span
           >

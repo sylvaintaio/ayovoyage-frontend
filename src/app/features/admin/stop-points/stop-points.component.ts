@@ -10,6 +10,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Api } from '../../../api/api';
 import {
+  createCity,
   createStopPoint,
   listCities,
   listStopPoints,
@@ -22,7 +23,7 @@ import { StateComponent } from '../../../shared/ui/state/state.component';
 
 /**
  * Points d'arrêt de la compagnie : les agences (créés automatiquement, montée possible)
- * et les lieux en bord de route (carrefour, station, gare routière) où l'on descend.
+ * et les lieux en bord de route (carrefour, station, gare routière), où l'on descend et, si la ligne le prévoit, où l'on monte.
  */
 @Component({
   selector: 'bv-stop-points',
@@ -42,6 +43,7 @@ export class StopPointsComponent implements OnInit {
   protected readonly editing = signal<StopPoint | 'new' | null>(null);
   protected readonly saving = signal(false);
   protected readonly query = signal('');
+  protected readonly newCity = signal('');
 
   /** Points filtrés, groupés par ville. */
   protected readonly byCity = computed(() => {
@@ -94,6 +96,23 @@ export class StopPointsComponent implements OnInit {
     } else {
       this.form.reset({ ...p, latitude: p.latitude ?? null, longitude: p.longitude ?? null });
       this.form.controls.city_id.disable(); // les billets vendus font référence à la ville
+    }
+  }
+
+  /** Ville ou village absent de la liste : ajouté et choisi. */
+  protected async addCity(): Promise<void> {
+    const name = this.newCity().trim();
+    if (name.length < 2) return;
+    const known = this.cities().find((c) => c.name.localeCompare(name, 'fr', { sensitivity: 'base' }) === 0);
+    try {
+      const city = known ?? (await this.api.invoke(createCity, { body: { name } }));
+      if (!known) {
+        this.cities.update((list) => [...list, city].sort((a, b) => a.name.localeCompare(b.name)));
+      }
+      this.form.controls.city_id.setValue(city.id);
+      this.newCity.set('');
+    } catch (err) {
+      this.toast.error(apiErrorMessage(err));
     }
   }
 
