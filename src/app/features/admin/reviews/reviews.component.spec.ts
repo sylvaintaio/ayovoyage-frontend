@@ -24,6 +24,7 @@ describe('AdminReviewsComponent', () => {
     const http = TestBed.inject(HttpTestingController);
     http.expectOne((r) => r.url === '/api/v1/admin/reviews').flush({
       stats: { total: 2, average: 3.5, positive: 1, negative: 1, to_moderate: 2, replied: 0, punctuality: 3, comfort: 4, staff: 0, cleanliness: 0 },
+      crew: [{ staff_id: 's1', full_name: 'Koffi', role: 'driver', total: 3, average: 3.33, negative: 1 }],
       reviews: [review('A', 5, true), review('B', 2, false)],
     });
     await settle(fixture);

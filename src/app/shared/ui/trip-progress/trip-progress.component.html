@@ -1,0 +1,96 @@
+<section class="card stack-sm" aria-labelledby="titre-suivi">
+  @if (gone(); as message) {
+    <h3 id="titre-suivi" class="card__title">Suivi du voyage</h3>
+    <p class="alert alert--warning">{{ message }}</p>
+  } @else {
+  @if (shared(); as s) {
+    <p>
+      <strong>{{ s.origin_city }} → {{ s.destination_city }}</strong>
+      <span class="muted small"> · {{ s.departure_at | date: 'EEEE d MMMM, HH:mm' }} · {{ s.company_name }}</span>
+    </p>
+  }
+  <div class="spread">
+    <h3 id="titre-suivi" class="card__title">Suivi du voyage</h3>
+    <button type="button" class="btn btn--sm btn--ghost" [disabled]="loading()" (click)="refresh()">Actualiser</button>
+  </div>
+
+  @if (trip(); as t) {
+    <p class="alert" [class.alert--warning]="t.departure_status === 'cancelled' || current()?.reason" [class.alert--info]="t.departure_status !== 'cancelled' && !current()?.reason" aria-live="polite">
+      @if (t.departure_status === 'cancelled') {
+        Ce départ est annulé.
+      } @else if (finished()) {
+        Le car est arrivé au terminus.
+      } @else if (current(); as c) {
+        @if (c.stop) {
+          Le car est à <strong>{{ c.stop.stop_name }}</strong> depuis {{ c.visit?.arrived_at | date: 'HH:mm' }}.
+        } @else {
+          Arrêt imprévu depuis {{ c.visit?.arrived_at | date: 'HH:mm' }} : <strong>{{ c.reason }}</strong>.
+        }
+      } @else if (!started()) {
+        Le car n’est pas encore parti.
+        @if (boarding(); as s) {
+          Montée prévue à <strong>{{ s.stop_name }}</strong> à {{ s.scheduled_at | date: 'HH:mm' }}.
+        }
+      } @else if (next(); as s) {
+        En route vers <strong>{{ s.stop_name }}</strong> (prévu à {{ s.scheduled_at | date: 'HH:mm' }}).
+      } @else {
+        Le car est en route.
+      }
+    </p>
+    @if (t.delay_minutes >= 5 && !finished()) {
+      <p class="small strong">Retard d’environ {{ t.delay_minutes }} min sur l’horaire prévu.</p>
+    }
+
+    @if (t.share_url && !finished()) {
+      <button type="button" class="btn btn--sm share" (click)="share(t.share_url)">Partager le suivi avec un proche</button>
+    }
+
+    <ol class="trip">
+      @for (e of entries(); track e.id) {
+        <li class="trip__item" [class.trip__item--done]="e.visit" [class.trip__item--unplanned]="!e.stop">
+          <span class="trip__dot" aria-hidden="true"></span>
+          <div>
+            <p class="trip__name">
+              <span class="strong">{{ e.stop ? e.stop.stop_name : 'Arrêt imprévu : ' + e.reason }}</span>
+              @if (e === current() && !finished()) {
+                <span class="badge badge--success">Le car est ici</span>
+              }
+              @if (e.stop?.seq === t.boarding_seq) {
+                <span class="badge">Votre montée</span>
+              }
+              @if (e.stop?.seq === t.alighting_seq) {
+                <span class="badge">Votre descente</span>
+              }
+            </p>
+            <p class="small muted">
+              @if (e.stop) {
+                <span>Prévu {{ e.stop.scheduled_at | date: 'HH:mm' }}</span>
+              }
+              @if (e.visit) {
+                <span>Arrivé {{ e.visit.arrived_at | date: 'HH:mm' }}</span>
+              }
+              @if (e.visit?.departed_at) {
+                <span>Reparti {{ e.visit.departed_at | date: 'HH:mm' }}</span>
+              }
+            </p>
+            @if (e.visit?.note) {
+              <p class="small">« {{ e.visit.note }} »</p>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+    <p class="small muted">
+      @if (failed()) {
+        Pas de connexion : informations de {{ t.updated_at | date: 'HH:mm' }}, nouvel essai automatique.
+      } @else if (finished()) {
+        Arrêts déclarés par le contrôleur.
+      } @else {
+        Arrêts déclarés par le contrôleur · mis à jour automatiquement, dernière fois à {{ t.updated_at | date: 'HH:mm' }}.
+      }
+    </p>
+  } @else {
+    <p class="small muted">{{ failed() ? 'Suivi indisponible pour le moment, nouvel essai automatique.' : 'Chargement…' }}</p>
+  }
+  }
+</section>

@@ -7,6 +7,21 @@ export interface ReviewInput {
   comment?: string;
 
   /**
+   * Contrôleur ; ignoré si le départ n'en a pas
+   */
+  controller?: number;
+
+  /**
+   * Remarque sur l'équipage, réservée à la compagnie, jamais publiée
+   */
+  crew_comment?: string;
+
+  /**
+   * Chauffeur ; ignoré si le départ n'en a pas
+   */
+  driver?: number;
+
+  /**
    * Accord pour publier l'avis avec le prénom et la ville
    */
   publish_consent: boolean;

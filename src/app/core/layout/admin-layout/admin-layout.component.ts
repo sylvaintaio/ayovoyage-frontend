@@ -16,11 +16,16 @@ import { getMyMfa } from '../../../api/functions';
 import { MfaStatus } from '../../../api/models';
 import { BrandMarkComponent } from '../../../shared/ui/brand-mark/brand-mark.component';
 import { AuthStore, ROLE_LABELS, StaffRole } from '../../auth/auth.store';
+import { Permission } from '../../auth/permissions';
 
 interface NavItem {
   label: string;
   link: string;
+  /** L'un de ces droits suffit. */
+  perms?: Permission[];
   roles?: StaffRole[];
+  /** Rôles qui y accèdent autrement (fiche d'une réservation, d'un colis) : pas d'entrée de menu. */
+  except?: StaffRole[];
   exact?: boolean;
 }
 
@@ -29,110 +34,56 @@ interface NavGroup {
   items: NavItem[];
 }
 
-const ADMIN: StaffRole[] = ['company_admin'];
-const MANAGERS: StaffRole[] = ['company_admin', 'agency_manager'];
-
-/** Menu du back-office : chaque entrée n'apparaît qu'aux rôles concernés. */
+/** Menu du back-office : chaque entrée n'apparaît qu'avec le droit correspondant. */
 const NAV: NavGroup[] = [
   {
     title: 'Exploitation',
     items: [
-      {
-        label: 'Tableau de bord',
-        link: '/admin',
-        exact: true,
-        roles: ['company_admin', 'agency_manager', 'finance'],
-      },
-      {
-        label: 'Vente au guichet',
-        link: '/admin/guichet',
-        roles: ['company_admin', 'agency_manager', 'cashier'],
-      },
-      {
-        label: 'À encaisser',
-        link: '/admin/encaisser',
-        roles: ['company_admin', 'agency_manager', 'cashier'],
-      },
-      {
-        label: 'Caisse',
-        link: '/admin/caisse',
-        roles: ['company_admin', 'agency_manager', 'cashier', 'finance'],
-      },
+      { label: 'Tableau de bord', link: '/admin', exact: true, perms: ['dashboard.view'] },
+      { label: 'Vente au guichet', link: '/admin/guichet', perms: ['bookings.sell'] },
+      { label: 'À encaisser', link: '/admin/encaisser', perms: ['bookings.sell'] },
+      { label: 'Caisse', link: '/admin/caisse', perms: ['cash.view'] },
       { label: 'Départs', link: '/admin/departs' },
-      {
-        label: 'Horaires réguliers',
-        link: '/admin/horaires',
-        roles: ['company_admin', 'agency_manager'],
-      },
-      {
-        label: 'Réservations',
-        link: '/admin/reservations',
-        roles: ['company_admin', 'agency_manager', 'cashier', 'finance'],
-      },
-      {
-        label: 'Remboursements',
-        link: '/admin/remboursements',
-        roles: ['company_admin', 'agency_manager', 'finance'],
-      },
-      {
-        label: 'Factures',
-        link: '/admin/factures',
-        roles: ['company_admin', 'agency_manager', 'finance'],
-      },
+      { label: 'Horaires réguliers', link: '/admin/horaires', perms: ['departures.manage'] },
+      { label: 'Réservations', link: '/admin/reservations', perms: ['bookings.view'] },
+      { label: 'Remboursements', link: '/admin/remboursements', perms: ['refunds.decide'] },
+      { label: 'Factures', link: '/admin/factures', perms: ['invoices.view'], except: ['cashier', 'parcel_agent'] },
     ],
   },
   {
     title: 'Colis et bagages',
     items: [
-      {
-        label: 'Colis',
-        link: '/admin/colis',
-        roles: [
-          'company_admin',
-          'agency_manager',
-          'cashier',
-          'parcel_agent',
-          'boarding_agent',
-          'driver',
-        ],
-      },
-      {
-        label: 'Réclamations',
-        link: '/admin/reclamations',
-        roles: ['company_admin', 'agency_manager', 'cashier', 'parcel_agent'],
-      },
+      { label: 'Colis', link: '/admin/colis', perms: ['parcels.handle'] },
+      { label: 'Réclamations', link: '/admin/reclamations', perms: ['incidents.manage'] },
     ],
   },
   {
     title: 'Réseau et flotte',
     items: [
-      { label: 'Agences', link: '/admin/agences', roles: MANAGERS },
-      { label: 'Lignes', link: '/admin/lignes', roles: ADMIN },
-      { label: "Points d'arrêt", link: '/admin/points-arret', roles: ADMIN },
-      { label: 'Bus', link: '/admin/bus', roles: ADMIN },
-      { label: 'Plans de sièges', link: '/admin/plans', roles: ADMIN },
-      { label: 'Catégories de sièges', link: '/admin/categories', roles: ADMIN },
+      { label: 'Agences', link: '/admin/agences', perms: ['agencies.update', 'network.manage'] },
+      { label: 'Lignes', link: '/admin/lignes', perms: ['routes.manage'] },
+      { label: "Points d'arrêt", link: '/admin/points-arret', perms: ['network.manage'] },
+      { label: 'Bus', link: '/admin/bus', perms: ['fleet.manage'] },
+      { label: 'Plans de sièges', link: '/admin/plans', perms: ['fleet.manage'] },
+      { label: 'Catégories de sièges', link: '/admin/categories', perms: ['fleet.manage'] },
     ],
   },
   {
     title: 'Clients',
     items: [
-      { label: 'Fidélité', link: '/admin/fidelite', roles: ['company_admin', 'finance'] },
-      {
-        label: 'Promotions',
-        link: '/admin/promotions',
-        roles: ['company_admin', 'agency_manager', 'finance'],
-      },
-      { label: 'Avis', link: '/admin/avis', roles: ['company_admin', 'agency_manager'] },
+      { label: 'Fidélité', link: '/admin/fidelite', perms: ['loyalty.view'] },
+      { label: 'Promotions', link: '/admin/promotions', perms: ['promos.view'] },
+      { label: 'Avis', link: '/admin/avis', perms: ['reviews.moderate'] },
     ],
   },
   {
     title: 'Administration',
     items: [
-      { label: 'Personnel', link: '/admin/personnel', roles: MANAGERS },
-      { label: 'Terminaux', link: '/admin/terminaux', roles: MANAGERS },
-      { label: "Journal d'audit", link: '/admin/journal', roles: ['company_admin', 'finance'] },
-      { label: 'Paramètres', link: '/admin/parametres', roles: ADMIN },
+      { label: 'Personnel', link: '/admin/personnel', perms: ['staff.view'] },
+      { label: 'Rôles et droits', link: '/admin/droits', roles: ['company_admin'] },
+      { label: 'Terminaux', link: '/admin/terminaux', perms: ['devices.manage'] },
+      { label: "Journal d'audit", link: '/admin/journal', perms: ['audit.view'] },
+      { label: 'Paramètres', link: '/admin/parametres', perms: ['parcels.tariffs'] },
       { label: 'Sécurité du compte', link: '/admin/securite' },
     ],
   },
@@ -168,7 +119,12 @@ export class AdminLayoutComponent implements OnInit {
   protected readonly nav = computed(() =>
     NAV.map((g) => ({
       ...g,
-      items: g.items.filter((i) => !i.roles || this.auth.hasRole(...i.roles)),
+      items: g.items.filter(
+        (i) =>
+          (!i.roles || this.auth.hasRole(...i.roles)) &&
+          (!i.perms || this.auth.can(...i.perms)) &&
+          !(i.except && this.auth.hasRole(...i.except)),
+      ),
     })).filter((g) => g.items.length > 0),
   );
   protected readonly roleLabel = computed(() => {

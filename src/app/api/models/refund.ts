@@ -8,6 +8,11 @@ export interface Refund {
   booking_reference?: string;
   created_at: string;
   decided_at?: string;
+
+  /**
+   * Paiement en trop : la réservation reste confirmée
+   */
+  duplicate: boolean;
   id: string;
   payment_id?: string;
 

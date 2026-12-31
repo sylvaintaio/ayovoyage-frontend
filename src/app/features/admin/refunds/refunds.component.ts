@@ -45,7 +45,7 @@ export class RefundsComponent implements OnInit {
   protected readonly refunds = signal<Refund[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
-  protected readonly canPay = this.auth.hasRole('company_admin', 'finance');
+  protected readonly canPay = this.auth.can('refunds.pay');
   protected readonly pager = new Pager(this.refunds, (page) =>
     this.api.invoke(listRefunds, { status: this.status() || undefined, ...page }),
   );

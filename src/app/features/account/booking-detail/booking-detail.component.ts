@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -22,6 +22,10 @@ import { StateComponent } from '../../../shared/ui/state/state.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import { ApiUrlPipe } from '../../../shared/pipes/api-url.pipe';
 import { reloadOn } from '../../../shared/reload-on';
+import { TripProgressComponent } from '../../../shared/ui/trip-progress/trip-progress.component';
+import { BookingReviewComponent } from '../booking-review/booking-review.component';
+
+const DAY_MS = 86_400_000;
 
 @Component({
   selector: 'bv-booking-detail',
@@ -32,6 +36,9 @@ import { reloadOn } from '../../../shared/reload-on';
     QrCodeComponent,
     InvoiceListComponent,
     RouterLink,
+    NgTemplateOutlet,
+    TripProgressComponent,
+    BookingReviewComponent,
     DatePipe,
     MoneyPipe,
   ],
@@ -62,6 +69,29 @@ export class BookingDetailComponent {
   protected readonly cancellable = computed(() => !!this.policy()?.cancel.allowed);
   protected readonly changeable = computed(() => !!this.policy()?.change.allowed);
 
+  /** Suivi proposé pour un voyage confirmé, de la veille du départ au lendemain de l'arrivée. */
+  protected readonly followable = computed(() => {
+    const b = this.booking();
+    if (b?.status !== 'confirmed') {
+      return false;
+    }
+    const start = new Date(b.departure.departure_at).getTime();
+    const end = new Date(b.departure.arrival_eta).getTime() || start;
+    return Date.now() > start - DAY_MS && Date.now() < end + DAY_MS;
+  });
+  /** Le suivi montre l'arrivée du voyageur : son avis peut être demandé. */
+  protected readonly arrived = signal(false);
+  /** Voyage commencé : la fiche demande au serveur si l'avis est possible. */
+  protected readonly past = computed(() => {
+    const b = this.booking();
+    return b?.status === 'confirmed' && new Date(b.departure.departure_at).getTime() < Date.now();
+  });
+  /** Car parti ou voyageur à bord : le suivi passe avant les billets. */
+  protected readonly travelling = computed(() => {
+    const b = this.booking();
+    return b?.departure.status === 'departed' || !!b?.tickets.some((t) => t.status === 'used');
+  });
+
   /** Avoir reporté d'une modification, tel qu'il s'impute sur le prix (jamais plus que le tarif). */
   protected readonly creditUsed = computed(() => {
     const b = this.booking();
@@ -81,7 +111,10 @@ export class BookingDetailComponent {
   constructor() {
     reloadOn(
       () => this.id(),
-      (v) => this.load(v),
+      (v) => {
+        this.arrived.set(false);
+        return this.load(v);
+      },
     );
   }
 

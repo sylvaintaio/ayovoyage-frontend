@@ -120,3 +120,15 @@
   border-color: var(--bv-warning);
   background: var(--bv-warning);
 }
+
+.share {
+  margin-top: var(--bv-space-3);
+
+  summary {
+    cursor: pointer;
+  }
+
+  p {
+    overflow-wrap: anywhere;
+  }
+}

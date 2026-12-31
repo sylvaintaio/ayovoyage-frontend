@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 
 import { settle } from '../../../../testing/settle';
 import { provideApiConfiguration } from '../../../api/api-configuration';
+import { DialogService } from '../../../core/dialog/dialog.service';
 import { CounterComponent, defaultBoarding } from './counter.component';
 
 describe('CounterComponent', () => {
@@ -99,6 +100,36 @@ describe('CounterComponent — paiement', () => {
     expect(open).toHaveBeenCalledWith('https://checkout.fedapay.com/x', 'paiement', expect.any(String));
     expect(fixture.nativeElement.textContent).toContain('En attente du paiement');
     cmp['cancelWaiting']();
+  });
+
+  it('paiement refusé : la réservation reste affichée, à relancer ou à encaisser', async () => {
+    const { fixture, http, cmp, drain } = await setup();
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    cmp['payMode'].set('online');
+    const selling = cmp['sell']();
+    const booking = { id: 'b2', reference: 'BV-2', total_amount: 8000, status: 'pending', contact_phone: '+2290197000000', tickets: [] };
+    http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/admin/bookings').flush(booking);
+    await settle(fixture);
+    http.expectOne('/api/v1/admin/bookings/b2/payments').flush({ status: 502, detail: 'Fournisseur indisponible' }, { status: 502, statusText: 'Bad Gateway' });
+    await selling;
+    await settle(fixture);
+    expect(fixture.nativeElement.textContent).toContain('Paiement non abouti — BV-2');
+
+    // Relance : même réservation, aucune nouvelle vente.
+    const retry = cmp['retryPayment']();
+    http.expectOne('/api/v1/admin/bookings/b2/payments').flush({ id: 'p1', status: 'pending', checkout_url: 'https://checkout.example/x' });
+    await retry;
+    http.expectNone((r) => r.method === 'POST' && r.url === '/api/v1/admin/bookings');
+    const checking = cmp['checkPayment']();
+    http.expectOne('/api/v1/admin/payments/p1').flush({ id: 'p1', status: 'failed', booking_status: 'pending' });
+    await checking;
+    expect(cmp['waiting']().failed).toContain('refusé');
+
+    // Finalement en espèces : c'est la même réservation qui est confirmée.
+    vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue({ ...booking, status: 'confirmed' });
+    await drain(cmp['collectWaiting']());
+    expect(cmp['waiting']()).toBeNull();
+    expect(cmp['sold']().status).toBe('confirmed');
   });
 
   it('espèces : téléphone facultatif ; Mobile Money reçu : référence exigée', async () => {

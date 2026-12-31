@@ -7,6 +7,16 @@ export interface Invitation {
   destination_city: string;
   expired: boolean;
   first_name: string;
+
+  /**
+   * Le contrôleur peut être noté
+   */
+  has_controller: boolean;
+
+  /**
+   * Le chauffeur peut être noté
+   */
+  has_driver: boolean;
   origin_city: string;
   reference: string;
 

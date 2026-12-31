@@ -1,5 +1,6 @@
 <h1>Paramètres de la compagnie</h1>
 
+@if (isAdmin) {
 <form class="stack box" [formGroup]="form" (ngSubmit)="save()">
   <section class="card stack-sm" aria-labelledby="t-co">
     <h2 id="t-co" class="card__title">Compagnie</h2>
@@ -176,6 +177,7 @@
     <button type="submit" class="btn btn--primary" [disabled]="saving()">Enregistrer</button>
   </div>
 </form>
+}
 
 <section class="card stack-sm box tariffs" aria-labelledby="t-parcels">
   <h2 id="t-parcels" class="card__title">Tarifs colis</h2>

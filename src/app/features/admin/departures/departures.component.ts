@@ -91,7 +91,7 @@ export class DeparturesComponent implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly canPlan = this.auth.hasRole('company_admin', 'agency_manager');
+  protected readonly canPlan = this.auth.can('departures.manage');
   protected readonly today = localDate();
   protected readonly days = computed(() => groupByDay(this.departures(), this.today));
   protected readonly filtered = computed(() => !!this.routeId() || !!this.status());

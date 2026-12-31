@@ -50,7 +50,12 @@
               }}</a>
             </td>
             <td class="nowrap strong">{{ r.amount | money }}</td>
-            <td>{{ r.reason }}</td>
+            <td>
+              {{ r.reason }}
+              @if (r.duplicate) {
+                <br /><span class="badge badge--warning" title="Le voyageur a payé deux fois : sa réservation reste valable">Paiement en double</span>
+              }
+            </td>
             <td>
               {{
                 r.requested_by_type === 'customer'

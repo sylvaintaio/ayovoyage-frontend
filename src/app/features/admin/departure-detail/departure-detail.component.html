@@ -42,10 +42,10 @@
             {{ actionLabels[a] }}
           </button>
         }
-        @if (isManager && (d.status === 'scheduled' || d.status === 'boarding')) {
+        @if (isManager() && (d.status === 'scheduled' || d.status === 'boarding')) {
           <button type="button" class="btn btn--sm" (click)="edit()">Modifier</button>
         }
-        @if (isManager && d.status === 'scheduled' && !d.schedule_id) {
+        @if (isManager() && d.status === 'scheduled' && !d.schedule_id) {
           <button type="button" class="btn btn--sm" (click)="repeat()">Rendre régulier</button>
         }
       </div>
@@ -142,6 +142,17 @@
       @if (!d.visits?.length) {
         <p class="small muted">Le contrôleur n'a encore déclaré aucun arrêt (application Agent).</p>
       }
+      @if (d.track_url; as url) {
+        <details class="share">
+          <summary>Suivi pour les voyageurs sans compte</summary>
+          <bv-qr-code [value]="url" [size]="180" label="QR code du suivi de ce départ" />
+          <p class="small">
+            À scanner avec le téléphone, ou lien à envoyer :
+            <a [href]="url" target="_blank" rel="noopener">{{ url }}</a
+            >. Il montre seulement l'avancement du car, jusqu'au lendemain de l'arrivée.
+          </p>
+        </details>
+      }
     </section>
 
     <div class="layout">
@@ -173,7 +184,7 @@
                 >
               }
             }
-            @if (isManager && (s.state === 'available' || s.state === 'blocked')) {
+            @if (isManager() && (s.state === 'available' || s.state === 'blocked')) {
               @if (s.state === 'available') {
                 <div class="field">
                   <label for="dd-reason">Motif du blocage</label>
@@ -234,6 +245,7 @@
           [departureId]="data.departure.id"
           [departureStatus]="data.departure.status"
           [stops]="data.departure.stops ?? []"
+          [originAgencyId]="data.departure.origin_agency_id"
         />
       </aside>
     </div>

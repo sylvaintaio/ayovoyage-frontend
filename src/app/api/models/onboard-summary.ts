@@ -11,9 +11,28 @@ export interface OnboardSummary {
    * Espèces encaissées à bord (à remettre)
    */
   cash: number;
+
+  /**
+   * Dernière remise ; absente s'il reste de l'argent à remettre
+   */
   handover?: CashHandover;
+
+  /**
+   * Toutes les remises (un complément est possible si des ventes arrivent après la première)
+   */
+  handovers: Array<CashHandover>;
   issues: Array<OnboardIssue>;
+
+  /**
+   * Espèces de ventes en anomalie non régularisées (comprises dans le reste à remettre)
+   */
+  issues_cash: number;
   quota_seats: Array<OnboardSeat>;
+
+  /**
+   * Reste à remettre à l'agence
+   */
+  remaining_cash: number;
   sales: Array<OnboardSale>;
   sales_count: number;
 }

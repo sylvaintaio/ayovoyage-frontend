@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Api } from '../../../api/api';
 import { getCompanySettings, listParcelTariffs, updateCompanySettings, updateParcelTariffs } from '../../../api/functions';
 import { ParcelTariffDto } from '../../../api/models';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { apiErrorMessage } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/notify/toast.service';
 
@@ -18,6 +19,8 @@ import { ToastService } from '../../../core/notify/toast.service';
 export class SettingsComponent implements OnInit {
   private readonly api = inject(Api);
   private readonly toast = inject(ToastService);
+  /** Paramètres de la compagnie réservés à l'administrateur ; les tarifs colis peuvent être délégués. */
+  protected readonly isAdmin = inject(AuthStore).hasRole('company_admin');
   protected readonly saving = signal(false);
   protected readonly tariffs = signal<ParcelTariffDto[]>([]);
   protected readonly savingTariffs = signal(false);
@@ -64,6 +67,9 @@ export class SettingsComponent implements OnInit {
         (t) => this.tariffs.set(t),
         () => undefined,
       );
+      if (!this.isAdmin) {
+        return;
+      }
       const s = await this.api.invoke(getCompanySettings);
       this.form.patchValue({
         ...s,

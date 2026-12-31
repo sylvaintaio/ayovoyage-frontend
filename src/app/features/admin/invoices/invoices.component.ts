@@ -45,7 +45,7 @@ export class InvoicesComponent implements OnInit {
   private readonly dialog = inject(DialogService);
   private readonly toast = inject(ToastService);
 
-  protected readonly canExport = this.auth.hasRole('company_admin', 'finance');
+  protected readonly canExport = this.auth.can('invoices.export');
   protected readonly today = localDate(0);
 
   protected readonly from = signal(localDate(0).slice(0, 8) + '01');

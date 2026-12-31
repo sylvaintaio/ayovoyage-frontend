@@ -16,6 +16,9 @@ const summary = {
       amount: 5000, cash: 5000, status: 'confirmed', sold_offline: true, seller_name: 'Convoyeur', sold_at: '2026-10-11T09:00:00Z' },
   ],
   cash: 13000,
+  remaining_cash: 13000,
+  issues_cash: 0,
+  handovers: [],
   sales_count: 2,
   issues: [],
 };
@@ -60,5 +63,19 @@ describe('DepartureOnboardComponent', () => {
     await settle(fixture);
     const req = http.expectOne('/api/v1/admin/departures/d1/onboard/handover');
     expect(req.request.body).toEqual({ counted_cash: 12500, note: 'Billet de 500 manquant' });
+
+    // Une vente arrive après la remise : seul le complément est demandé.
+    const handover = { agency_id: 'a1', agency_name: 'Jonquet', counted_cash: 12500, expected_cash: 13000, difference: -500,
+      note: 'Billet de 500 manquant', received_at: '2026-10-11T12:00:00Z', received_by_name: 'Chef', sales_count: 2 };
+    req.flush({ ...summary, cash: 17000, remaining_cash: 4000, issues_cash: 4000, handovers: [handover] });
+    await settle(fixture);
+    expect(el.textContent).toContain('Caisse remise à Jonquet');
+    expect(el.textContent).toContain('Reste à remettre');
+    const again = el.querySelector('input[name="counted"]') as HTMLInputElement;
+    expect(again.value).toBe('');
+    again.value = '4000';
+    again.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    expect(el.textContent).not.toContain('Écart :');
   });
 });

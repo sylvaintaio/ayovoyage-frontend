@@ -31,6 +31,11 @@ export interface Schedule {
   issues: Array<ScheduleIssue>;
   next_departure_at?: string;
   notes: string;
+
+  /**
+   * Agence d'où part le car (périmètre d'un chef d'agence)
+   */
+  origin_agency_id?: string;
   plate_number: string;
   route_id: string;
   route_name: string;

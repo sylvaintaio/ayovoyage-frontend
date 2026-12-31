@@ -67,7 +67,7 @@ export class IncidentDetailComponent {
       () => this.id(),
       (v) => this.load(v),
     );
-    if (this.auth.hasRole('company_admin', 'agency_manager')) {
+    if (this.auth.can('staff.view')) {
       this.api.invoke(listStaff).then(
         (s) => this.staff.set(s.filter((x) => x.is_active)),
         () => undefined,

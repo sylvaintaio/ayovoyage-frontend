@@ -2,8 +2,9 @@
   <h1>Avis des voyageurs</h1>
 </div>
 <p class="muted small">
-  Chaque voyageur embarqué reçoit une invitation environ 2 h après l'arrivée. Une note de 2 ou moins
-  ouvre une réclamation. Seuls les avis dont l'auteur a donné son accord peuvent être publiés ; le
+  Chaque voyageur embarqué reçoit une invitation environ 2 h après l'arrivée. Il peut aussi noter
+  son voyage dès son arrivée, depuis sa réservation. Une note de 2 ou moins (voyage, chauffeur ou
+  contrôleur) ouvre une réclamation. Seuls les avis dont l'auteur a donné son accord peuvent être publiés ; le
   texte n'est jamais modifié.
 </p>
 
@@ -46,6 +47,40 @@
           </dl>
         </div>
       </div>
+
+      @if (d.crew.length) {
+        <section class="card" aria-labelledby="t-crew">
+          <h2 id="t-crew" class="card__title">Chauffeurs et contrôleurs (90 jours)</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Nom</th>
+                  <th scope="col">Fonction</th>
+                  <th scope="col" class="text-right">Note</th>
+                  <th scope="col" class="text-right">Avis</th>
+                  <th scope="col" class="text-right">Mauvais</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of d.crew; track c.staff_id + c.role) {
+                  <tr>
+                    <td>{{ c.full_name }}</td>
+                    <td>{{ c.role === 'driver' ? 'Chauffeur' : 'Contrôleur' }}</td>
+                    <td class="text-right figures">{{ c.average | number: '1.1-1' }}</td>
+                    <td class="text-right figures">{{ c.total }}</td>
+                    <td class="text-right figures">{{ c.negative }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted">
+            Avec moins de 5 avis, une moyenne dit peu de chose : lisez les commentaires avant d'en tirer
+            une conclusion.
+          </p>
+        </section>
+      }
 
       <nav class="tabs" aria-label="Filtrer les avis">
         <a
@@ -104,6 +139,28 @@
               <p class="review__text">« {{ r.comment }} »</p>
             } @else {
               <p class="muted small">Pas de commentaire.</p>
+            }
+            @if (r.driver || r.controller) {
+              <p class="small">
+                @if (r.driver) {
+                  <span
+                    >Chauffeur {{ r.driver_name }} : <strong>{{ r.driver }}/5</strong></span
+                  >
+                }
+                @if (r.driver && r.controller) {
+                  ·
+                }
+                @if (r.controller) {
+                  <span
+                    >Contrôleur {{ r.controller_name }} : <strong>{{ r.controller }}/5</strong></span
+                  >
+                }
+              </p>
+            }
+            @if (r.crew_comment) {
+              <p class="small">
+                <strong>Sur l'équipage (interne, jamais publié) :</strong> « {{ r.crew_comment }} »
+              </p>
             }
             @if (r.incident_id) {
               <p class="small">

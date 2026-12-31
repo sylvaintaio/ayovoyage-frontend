@@ -67,14 +67,8 @@ export class ParcelDetailComponent {
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly categories = PARCEL_CATEGORY_LABELS;
-  protected readonly canManage = this.auth.hasRole('company_admin', 'agency_manager');
-  protected readonly canInvoices = this.auth.hasRole(
-    'company_admin',
-    'agency_manager',
-    'cashier',
-    'finance',
-    'parcel_agent',
-  );
+  protected readonly canManage = this.auth.can('parcels.cancel');
+  protected readonly canInvoices = this.auth.can('invoices.view');
   protected readonly invoices = signal<Invoice[]>([]);
 
   // Affectation

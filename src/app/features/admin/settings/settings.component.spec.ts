@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { settle } from '../../../../testing/settle';
 import { provideApiConfiguration } from '../../../api/api-configuration';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { SettingsComponent } from './settings.component';
 
 describe('SettingsComponent', () => {
@@ -12,6 +13,9 @@ describe('SettingsComponent', () => {
       imports: [SettingsComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideApiConfiguration('/api')],
     }).compileComponents();
+    TestBed.inject(AuthStore).me.set({
+      type: 'staff', staff: { id: 's', company_id: 'c', email: '', full_name: 'Admin', phone: '', role: 'company_admin' },
+    });
     const fixture = TestBed.createComponent(SettingsComponent);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectOne('/api/v1/admin/company').flush({

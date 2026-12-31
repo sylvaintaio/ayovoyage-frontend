@@ -54,14 +54,24 @@
       <h2 id="t-vente" class="card__title">Encaissement</h2>
       @if (waiting(); as w) {
         <div class="alert stack-sm" role="status">
+          @if (w.failed) {
+            <strong>Paiement non abouti — {{ w.booking.reference }}, {{ w.booking.total_amount | money }}</strong>
+            <span class="small">{{ w.failed }} Les places restent gardées quelques minutes : relancez la demande ou encaissez autrement.</span>
+          } @else {
           <strong>En attente du paiement — {{ w.booking.total_amount | money }}</strong>
           <span class="small">
             Sur la page de paiement, saisissez le numéro Mobile Money du voyageur ({{ w.booking.contact_phone }}).
             Il reçoit une demande sur son téléphone et la valide avec son code secret. La vente se confirme ici toute seule.
           </span>
+          }
           <div class="invoice-actions">
-            <button type="button" class="btn btn--sm" (click)="openCheckout()">Rouvrir la page de paiement</button>
-            <button type="button" class="btn btn--sm btn--ghost" (click)="checkPayment()">Vérifier maintenant</button>
+            @if (w.failed) {
+              <button type="button" class="btn btn--sm btn--primary" [disabled]="selling()" (click)="retryPayment()">Relancer la demande</button>
+            } @else {
+              <button type="button" class="btn btn--sm" [disabled]="!w.url" (click)="openCheckout()">Rouvrir la page de paiement</button>
+              <button type="button" class="btn btn--sm btn--ghost" (click)="checkPayment()">Vérifier maintenant</button>
+            }
+            <button type="button" class="btn btn--sm" [disabled]="selling()" (click)="collectWaiting()">Encaisser autrement</button>
             <button type="button" class="btn btn--sm btn--ghost" (click)="cancelWaiting()">Abandonner</button>
           </div>
         </div>

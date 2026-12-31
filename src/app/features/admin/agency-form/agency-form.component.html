@@ -17,7 +17,7 @@
             <option [value]="c.id">{{ c.name }}</option>
           }
         </select>
-        @if (auth.hasRole('company_admin')) {
+        @if (auth.can('network.manage')) {
           <div class="cluster add-city">
             <input class="input" aria-label="Nouvelle ville" placeholder="Ville absente ?" [value]="newCity()" (input)="newCity.set($any($event.target).value)" />
             <button type="button" class="btn btn--sm" (click)="addCity()">Ajouter</button>

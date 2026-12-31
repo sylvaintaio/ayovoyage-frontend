@@ -1,6 +1,6 @@
 <div class="spread head">
   <h1>Agences</h1>
-  @if (auth.hasRole('company_admin')) {
+  @if (auth.can('network.manage')) {
     <a class="btn btn--primary" routerLink="/admin/agences/nouvelle">Nouvelle agence</a>
   }
 </div>

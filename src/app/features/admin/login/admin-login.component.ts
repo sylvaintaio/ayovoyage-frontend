@@ -126,10 +126,10 @@ export class AdminLoginComponent {
 
   /** Page d'accueil selon le rôle. */
   private home(): string {
-    if (this.auth.hasRole('cashier')) {
+    if (this.auth.hasRole('cashier') && this.auth.can('bookings.sell')) {
       return '/admin/guichet';
     }
-    if (this.auth.hasRole('boarding_agent', 'driver', 'parcel_agent')) {
+    if (!this.auth.can('dashboard.view')) {
       return '/admin/departs';
     }
     return '/admin';

@@ -7,8 +7,17 @@ export interface Review {
   cleanliness?: number;
   comfort?: number;
   comment: string;
+  controller?: number;
+  controller_name?: string;
   created_at: string;
+
+  /**
+   * Interne : jamais publié
+   */
+  crew_comment?: string;
   departure_at: string;
+  driver?: number;
+  driver_name?: string;
   hidden_reason?: string;
   id: string;
   incident_id?: string;

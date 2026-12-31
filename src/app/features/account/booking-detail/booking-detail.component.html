@@ -44,6 +44,18 @@
       </p>
     }
 
+    @if (past()) {
+      <bv-booking-review class="follow" [bookingId]="b.id" [arrived]="arrived()" />
+    }
+    <ng-template #suivi>
+      @if (followable()) {
+        <bv-trip-progress class="follow" [bookingId]="b.id" (arrived)="arrived.set(true)" />
+      }
+    </ng-template>
+    @if (travelling()) {
+      <ng-container [ngTemplateOutlet]="suivi" />
+    }
+
     @if (b.tickets.length) {
       <section aria-labelledby="titre-billets">
         <h3 id="titre-billets">Billets</h3>
@@ -66,6 +78,10 @@
           }
         </div>
       </section>
+    }
+
+    @if (!travelling()) {
+      <ng-container [ngTemplateOutlet]="suivi" />
     }
 
     @if (bags().length) {

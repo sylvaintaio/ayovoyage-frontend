@@ -3,12 +3,51 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { settle } from '../../../../testing/settle';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 
 import { provideApiConfiguration } from '../../../api/api-configuration';
 import { PaymentComponent } from './payment.component';
 
 describe('PaymentComponent', () => {
+  it('garde la même clé après une coupure, en change avec le numéro, et ne rouvre pas une page déjà payée', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PaymentComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideApiConfiguration('/api')],
+    }).compileComponents();
+    sessionStorage.clear();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(PaymentComponent);
+    fixture.componentRef.setInput('id', 'b1');
+    const http = TestBed.inject(HttpTestingController);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- accès aux membres protégés du composant dans le test
+    const cmp = fixture.componentInstance as unknown as Record<string, any>;
+    cmp['booking'].set({ id: 'b1' });
+    cmp['provider'].set('fedapay');
+    cmp['payerPhone'].set('+2290197000000');
+    const post = () => http.expectOne('/api/v1/bookings/b1/payments');
+
+    let paying = cmp['pay']();
+    const first = post();
+    const key = first.request.headers.get('Idempotency-Key');
+    first.error(new ProgressEvent('error'));
+    await paying;
+
+    paying = cmp['pay']();
+    const second = post();
+    expect(second.request.headers.get('Idempotency-Key')).toBe(key);
+    second.flush({ id: 'p1', status: 'succeeded', provider: 'fedapay', checkout_url: 'https://checkout.example/x' });
+    await paying;
+    expect(navigate).toHaveBeenCalledWith(['/reservation', 'b1', 'confirmation'], { queryParams: { paiement: 'p1' } });
+
+    cmp['payerPhone'].set('+2290196000000');
+    paying = cmp['pay']();
+    const third = post();
+    expect(third.request.headers.get('Idempotency-Key')).not.toBe(key);
+    third.flush({ id: 'p2', status: 'succeeded', provider: 'fedapay' });
+    await paying;
+  });
+
   it('affiche le récapitulatif et les moyens de paiement', async () => {
     await TestBed.configureTestingModule({
       imports: [PaymentComponent],

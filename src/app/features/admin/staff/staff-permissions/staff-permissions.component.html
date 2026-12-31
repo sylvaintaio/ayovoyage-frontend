@@ -1,0 +1,44 @@
+<div class="bv-dialog stack" role="dialog" aria-labelledby="sp-title">
+  <div>
+    <h2 id="sp-title">Droits de {{ staff.full_name }}</h2>
+    <p class="muted small">
+      {{ roleLabel }}. Par défaut, chaque droit suit son rôle. Une exception ne concerne que cette personne et s'applique
+      immédiatement.
+    </p>
+  </div>
+  <bv-state [loading]="loading()" [error]="loadError()" (retry)="load()">
+    <div class="rights">
+      @for (g of groups(); track g.name) {
+        <section [attr.aria-label]="g.name">
+          <h3 class="rights__group">{{ g.name }}</h3>
+          @for (p of g.permissions; track p.code) {
+            <div class="right" [class.right--changed]="choice(p.code) !== 'role'">
+              <label [for]="'sp-' + p.code">
+                {{ p.label }}
+                @if (p.description) {
+                  <small>{{ p.description }}</small>
+                }
+              </label>
+              <select [id]="'sp-' + p.code" class="select" (change)="set(p.code, $any($event.target).value)">
+                <option value="role" [selected]="choice(p.code) === 'role'">
+                  Selon le rôle ({{ inherited(p.code) ? 'oui' : 'non' }})
+                </option>
+                <option value="granted" [selected]="choice(p.code) === 'granted'" [disabled]="forbidden(p.code)">Toujours oui</option>
+                <option value="revoked" [selected]="choice(p.code) === 'revoked'">Toujours non</option>
+              </select>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </bv-state>
+  @if (error(); as e) {
+    <p class="alert alert--danger" role="alert">{{ e }}</p>
+  }
+  <div class="form-actions">
+    <button type="button" class="btn" (click)="ref.close()">Annuler</button>
+    <button type="button" class="btn btn--primary" [disabled]="saving() || loading() || !current()" (click)="save()">
+      Enregistrer{{ exceptions() ? ' (' + exceptions() + ' exception' + (exceptions() > 1 ? 's' : '') + ')' : '' }}
+    </button>
+  </div>
+</div>

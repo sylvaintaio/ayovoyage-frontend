@@ -63,6 +63,18 @@ describe('BookingDetailComponent', () => {
     expect(el.querySelector('a[href="/compte/reservations/b1/modifier"]')?.textContent).toContain('Changer de départ');
   });
 
+  it('voyage en cours : suivi affiché avant les billets ; absent pour un voyage lointain', async () => {
+    const now = new Date().toISOString();
+    const b = booking();
+    const el = await setup(booking({ departure: { ...b.departure, status: 'departed', departure_at: now } }), policy);
+    const follow = el.querySelector('bv-trip-progress')!;
+    expect(follow.compareDocumentPosition(el.querySelector('.ticket')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    TestBed.resetTestingModule();
+    const later = new Date(Date.now() + 5 * 86_400_000).toISOString();
+    const far = await setup(booking({ departure: { ...b.departure, departure_at: later } }), policy);
+    expect(far.querySelector('bv-trip-progress')).toBeNull();
+  });
+
   it('masque les actions refusées et explique pourquoi', async () => {
     const closed: BookingPolicy = {
       ...policy,

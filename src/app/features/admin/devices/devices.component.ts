@@ -60,7 +60,8 @@ export class DevicesComponent implements OnInit {
     try {
       const [devices, staff] = await Promise.all([
         this.api.invoke(listDevices),
-        this.api.invoke(listStaff),
+        // Sans le droit de voir le personnel, les terminaux restent consultables et désactivables.
+        this.api.invoke(listStaff).catch(() => [] as Staff[]),
       ]);
       this.devices.set(devices);
       this.staff.set(staff);

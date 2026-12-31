@@ -64,23 +64,11 @@ export class AdminBookingDetailComponent {
   protected readonly waiveFee = signal(false);
   protected readonly busy = signal(false);
   protected readonly channels = CHANNEL_LABELS;
-  protected readonly canCancel = this.auth.hasRole('company_admin', 'agency_manager');
-  protected readonly canPrint = this.auth.hasRole('company_admin', 'agency_manager', 'cashier');
-  protected readonly canChange = this.auth.hasRole('company_admin', 'agency_manager', 'cashier');
-  protected readonly canInvoices = this.auth.hasRole(
-    'company_admin',
-    'agency_manager',
-    'cashier',
-    'finance',
-    'parcel_agent',
-  );
-  protected readonly canBaggage = this.auth.hasRole(
-    'company_admin',
-    'agency_manager',
-    'cashier',
-    'boarding_agent',
-    'driver',
-  );
+  protected readonly canCancel = this.auth.can('bookings.cancel');
+  protected readonly canPrint = this.auth.can('bookings.sell');
+  protected readonly canChange = this.auth.can('bookings.sell');
+  protected readonly canInvoices = this.auth.can('invoices.view');
+  protected readonly canBaggage = this.auth.can('baggage.manage');
 
   constructor() {
     reloadOn(

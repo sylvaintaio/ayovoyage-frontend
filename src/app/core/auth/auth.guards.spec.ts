@@ -30,6 +30,26 @@ describe('gardes de routes', () => {
   it('refuse un rôle non autorisé au back-office', () => {
     auth.me.set({ type: 'staff', staff: { id: '1', company_id: 'c', email: 'e', full_name: 'C', phone: '', role: 'cashier' } });
     expect(run(staffGuard, { roles: ['cashier'] })).toBe(true);
-    expect((run(staffGuard, { roles: ['company_admin'] }) as UrlTree).toString()).toBe('/admin');
+    expect((run(staffGuard, { roles: ['company_admin'] }) as UrlTree).toString()).toBe('/admin/departs');
+  });
+
+  it('suit les droits réglés par la compagnie plutôt que ceux du rôle', () => {
+    const staff = { id: '1', company_id: 'c', email: 'e', full_name: 'C', phone: '', role: 'agency_manager' };
+    auth.me.set({ type: 'staff', staff });
+    expect(run(staffGuard, { perms: ['bookings.sell'] })).toBe(true);
+    expect((run(staffGuard, { perms: ['fleet.manage'] }) as UrlTree).toString()).toBe('/admin');
+    auth.me.set({ type: 'staff', staff: { ...staff, permissions: ['fleet.manage'] } });
+    expect(run(staffGuard, { perms: ['fleet.manage'] })).toBe(true);
+    // Sans tableau de bord, renvoyer vers /admin bouclerait.
+    expect((run(staffGuard, { perms: ['dashboard.view'] }) as UrlTree).toString()).toBe('/admin/departs');
+  });
+
+  it('limite à son agence, sauf droit sur toutes les agences', () => {
+    const staff = { id: '1', company_id: 'c', email: 'e', full_name: 'C', phone: '', role: 'agency_manager', agency_id: 'a1' };
+    auth.me.set({ type: 'staff', staff });
+    expect(auth.canUseAgency('a1')).toBe(true);
+    expect(auth.canUseAgency('a2')).toBe(false);
+    auth.me.set({ type: 'staff', staff: { ...staff, permissions: ['agencies.all'] } });
+    expect(auth.canUseAgency('a2')).toBe(true);
   });
 });

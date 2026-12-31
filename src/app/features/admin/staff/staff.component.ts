@@ -17,6 +17,7 @@ import { apiErrorMessage } from '../../../core/http/api-error';
 import { DialogService } from '../../../core/dialog/dialog.service';
 import { ToastService } from '../../../core/notify/toast.service';
 import { StateComponent } from '../../../shared/ui/state/state.component';
+import { StaffPermissionsComponent } from './staff-permissions/staff-permissions.component';
 
 /** Comptes du personnel : rôles, agence de rattachement, activation, mot de passe. */
 @Component({
@@ -75,6 +76,13 @@ export class StaffComponent implements OnInit {
 
   protected agencyName(id?: string): string {
     return this.agencies().find((a) => a.id === id)?.name ?? '—';
+  }
+
+  /** Exceptions aux droits de son rôle, pour cette personne seulement. */
+  protected async permissions(s: Staff): Promise<void> {
+    if (await this.dialog.open<boolean, Staff>(StaffPermissionsComponent, s)) {
+      this.toast.success('Droits enregistrés : ils s’appliquent immédiatement.');
+    }
   }
 
   protected edit(s: Staff | 'new'): void {
