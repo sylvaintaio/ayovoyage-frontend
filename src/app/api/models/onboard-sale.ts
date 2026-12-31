@@ -20,4 +20,9 @@ export interface OnboardSale {
   sold_at: string;
   sold_offline: boolean;
   status: string;
+
+  /**
+   * Lien du billet : page /billet/{jeton} du site ; absent des ventes anciennes
+   */
+  ticket_token?: string;
 }
