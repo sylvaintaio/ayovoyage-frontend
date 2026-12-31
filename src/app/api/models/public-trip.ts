@@ -14,7 +14,7 @@ export interface PublicTrip {
   updated_at: string;
 
   /**
-   * Arrêts déclarés par le contrôleur (heures et motif seulement)
+   * Arrêts déclarés par le contrôleur : heures, motif, et lieu ou durée (note) d'une pause, d'une descente ou d'une montée
    */
   visits: Array<StopVisitView>;
 }

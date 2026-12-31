@@ -19,6 +19,11 @@ export interface StopVisit {
    */
   mocked?: boolean;
   note?: string;
+
+  /**
+   * Heure de départ annoncée aux voyageurs
+   */
+  planned_departure_at?: string;
   reason: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'dropoff' | 'pickup' | 'traffic' | 'other';
 
   /**

@@ -23,11 +23,11 @@
       } @else if (current(); as c) {
         @if (c.stop) {
           Le car est à <strong>{{ c.stop.stop_name }}</strong> depuis {{ c.visit?.arrived_at | date: 'HH:mm' }}.
-          @if (pauseEnd(); as end) {
-            Pause de {{ c.stop.pause_minutes }} min, départ vers {{ end | date: 'HH:mm' }}.
-          }
         } @else {
-          {{ c.incident ? 'Arrêt imprévu depuis' : 'Arrêt depuis' }} {{ c.visit?.arrived_at | date: 'HH:mm' }} : <strong>{{ c.reason }}</strong>.
+          {{ c.incident ? 'Arrêt imprévu depuis' : 'Arrêt depuis' }} {{ c.visit?.arrived_at | date: 'HH:mm' }} : <strong>{{ c.reason }}</strong>{{ c.visit?.note ? ' (' + c.visit?.note + ')' : '' }}.
+        }
+        @if (c.visit?.planned_departure_at; as end) {
+          Départ prévu vers {{ end | date: 'HH:mm' }}.
         }
       } @else if (!started()) {
         Le car n’est pas encore parti.
