@@ -1,0 +1,29 @@
+@if (state(); as s) {
+  @if (s.reviewed) {
+    <p class="alert alert--success" role="status">
+      Merci, votre avis sur ce voyage est enregistré.
+      @if (unhappy()) {
+        Nous sommes désolés : notre service client vous recontactera.
+      }
+    </p>
+  } @else if (s.allowed) {
+    <section class="stack-sm" aria-labelledby="titre-avis">
+      <div class="spread">
+        <h3 id="titre-avis">Comment s’est passé votre voyage ?</h3>
+        @if (!open()) {
+          <button type="button" class="btn btn--primary" (click)="open.set(true)">Donner mon avis</button>
+        }
+      </div>
+      @if (open()) {
+        <bv-review-form
+          [firstName]="s.first_name"
+          [hasDriver]="s.has_driver"
+          [hasController]="s.has_controller"
+          [sending]="sending()"
+          [error]="error()"
+          (submitted)="send($event)"
+        />
+      }
+    </section>
+  }
+}

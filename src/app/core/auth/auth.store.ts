@@ -13,6 +13,7 @@ import {
 } from '../../api/functions';
 import { MeBody, MfaSetup, OtpSent, StaffLoginBody } from '../../api/models';
 import { XSRF_COOKIE, readCookie } from '../http/http.interceptors';
+import { DEFAULT_PERMISSIONS, Permission } from './permissions';
 
 export type OtpChannel = 'email' | 'sms';
 
@@ -29,7 +30,7 @@ export const ROLE_LABELS: Record<StaffRole, string> = {
   company_admin: 'Administrateur',
   agency_manager: "Chef d'agence",
   cashier: 'Caissier',
-  boarding_agent: "Agent d'embarquement",
+  boarding_agent: 'Contrôleur',
   driver: 'Chauffeur',
   parcel_agent: 'Agent colis',
   finance: 'Finance',
@@ -70,6 +71,23 @@ export class AuthStore {
   hasRole(...roles: StaffRole[]): boolean {
     const r = this.role();
     return r !== null && (roles.length === 0 || roles.includes(r));
+  }
+
+  /** Le personnel connecté a-t-il l'un de ces droits ? L'API reste seule juge ; ceci ne sert qu'à l'affichage. */
+  can(...perms: Permission[]): boolean {
+    const staff = this.me()?.staff;
+    const role = this.role();
+    if (!staff || !role) {
+      return false;
+    }
+    return perms.some((p) =>
+      staff.permissions ? staff.permissions.includes(p) : (DEFAULT_PERMISSIONS[p] as StaffRole[]).includes(role),
+    );
+  }
+
+  /** Peut-il agir pour cette agence : la sienne, ou toutes avec le droit correspondant ? */
+  canUseAgency(agencyId: string | undefined): boolean {
+    return !agencyId || this.can('agencies.all') || this.me()?.staff?.agency_id === agencyId;
   }
 
   /** Envoie un code par e-mail ou par SMS. */

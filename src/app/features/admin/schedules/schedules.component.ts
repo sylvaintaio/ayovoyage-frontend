@@ -9,6 +9,7 @@ import {
   updateDepartureSchedule,
 } from '../../../api/functions';
 import { Schedule, ScheduleChange } from '../../../api/models';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { DialogService } from '../../../core/dialog/dialog.service';
 import { apiErrorMessage } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/notify/toast.service';
@@ -42,12 +43,18 @@ export class SchedulesComponent implements OnInit {
   private readonly api = inject(Api);
   private readonly dialog = inject(DialogService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthStore);
 
   protected readonly schedules = signal<Schedule[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal<string | null>(null);
   protected readonly days = weekdaysLabel;
+
+  /** Un chef d'agence consulte tous les horaires, mais ne change que ceux de son agence. */
+  protected canEdit(s: Schedule): boolean {
+    return this.auth.canUseAgency(s.origin_agency_id);
+  }
 
   async ngOnInit(): Promise<void> {
     await this.load();

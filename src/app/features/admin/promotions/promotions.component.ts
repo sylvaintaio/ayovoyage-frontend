@@ -39,7 +39,7 @@ export class PromotionsComponent implements OnInit {
   private readonly api = inject(Api);
   private readonly dialog = inject(DialogService);
   private readonly toast = inject(ToastService);
-  protected readonly canEdit = inject(AuthStore).hasRole('company_admin');
+  protected readonly canEdit = inject(AuthStore).can('promos.manage');
 
   protected readonly tab = signal<'codes' | 'rules'>('codes');
   protected readonly q = signal('');

@@ -37,8 +37,8 @@ export class CashComponent implements OnInit {
   protected readonly auth = inject(AuthStore);
 
   /** Siège (administrateur, finance) : choix de l'agence. */
-  protected readonly chooseAgency = this.auth.hasRole('company_admin', 'finance');
-  protected readonly canClose = this.auth.hasRole('company_admin', 'agency_manager', 'cashier');
+  protected readonly chooseAgency = this.auth.can('agencies.all');
+  protected readonly canClose = this.auth.can('cash.manage');
   protected readonly today = localDate(0);
 
   protected readonly agencies = signal<Agency[]>([]);

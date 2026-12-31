@@ -19,7 +19,7 @@ describe('ReviewComponent', () => {
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/v1/public/reviews/abcdefghijklmnopqrstuvwxyz').flush({
       company_name: 'Trans', origin_city: 'Cotonou', destination_city: 'Parakou', departure_at: '2026-10-09T07:00:00Z',
-      reference: 'BV1', first_name: 'Awa', reviewed: false, expired: false,
+      reference: 'BV1', first_name: 'Awa', reviewed: false, expired: false, has_driver: true, has_controller: false,
     });
     await settle(fixture);
     const el: HTMLElement = fixture.nativeElement;
@@ -30,9 +30,13 @@ describe('ReviewComponent', () => {
     expect(el.textContent).toContain('Choisissez une note globale');
 
     el.querySelectorAll<HTMLInputElement>('bv-star-rating input')[4].dispatchEvent(new Event('change'));
+    expect(el.textContent).toContain('Chauffeur');
+    expect(el.textContent).not.toContain('Contrôleur (');
+    el.querySelectorAll<HTMLInputElement>('input[name=driver]')[3].dispatchEvent(new Event('change'));
     el.querySelector('form')!.dispatchEvent(new Event('submit'));
     const req = http.expectOne((r) => r.method === 'POST');
     expect(req.request.body.rating).toBe(5);
+    expect(req.request.body.driver).toBe(4);
     expect(req.request.body.publish_consent).toBe(true);
     req.flush(null, { status: 204, statusText: 'No Content' });
     await settle(fixture);

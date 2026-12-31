@@ -74,30 +74,34 @@
             </td>
             <td>{{ s.active ? 'Actif' : 'Suspendu' }}</td>
             <td class="text-right nowrap">
-              <button
-                type="button"
-                class="btn btn--sm"
-                [disabled]="busy() === s.id"
-                (click)="edit(s)"
-              >
-                Modifier
-              </button>
-              <button
-                type="button"
-                class="btn btn--sm btn--ghost"
-                [disabled]="busy() === s.id"
-                (click)="setActive(s, !s.active)"
-              >
-                {{ s.active ? 'Suspendre' : 'Reprendre' }}
-              </button>
-              <button
-                type="button"
-                class="btn btn--sm btn--ghost"
-                [disabled]="busy() === s.id"
-                (click)="remove(s)"
-              >
-                Supprimer
-              </button>
+              @if (canEdit(s)) {
+                <button
+                  type="button"
+                  class="btn btn--sm"
+                  [disabled]="busy() === s.id"
+                  (click)="edit(s)"
+                >
+                  Modifier
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--sm btn--ghost"
+                  [disabled]="busy() === s.id"
+                  (click)="setActive(s, !s.active)"
+                >
+                  {{ s.active ? 'Suspendre' : 'Reprendre' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--sm btn--ghost"
+                  [disabled]="busy() === s.id"
+                  (click)="remove(s)"
+                >
+                  Supprimer
+                </button>
+              } @else {
+                <span class="muted small">Autre agence</span>
+              }
             </td>
           </tr>
         }

@@ -1,0 +1,83 @@
+@use 'mixins' as *;
+
+.head h1 {
+  margin: 0;
+}
+
+.intro {
+  max-width: 80ch;
+  margin: var(--bv-space-3) 0 var(--bv-space-4);
+}
+
+.matrix {
+  th,
+  td {
+    padding: var(--bv-space-2) var(--bv-space-3);
+  }
+
+  // Libellé du droit : toujours visible quand la grille défile, sans masquer les cases sur téléphone.
+  th[scope='row'] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 132px;
+    background: var(--bv-surface);
+    color: var(--bv-ink);
+    font-family: inherit;
+    font-size: var(--bv-text-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+
+    @include from($bp-md) {
+      min-width: 220px;
+    }
+
+    small {
+      display: none;
+      color: var(--bv-ink-muted);
+      font-weight: 400;
+
+      @include from($bp-md) {
+        display: block;
+      }
+    }
+  }
+
+  .role {
+    min-width: 96px;
+    text-align: center;
+    vertical-align: top;
+    white-space: normal;
+
+    .btn {
+      display: block;
+      margin: 4px auto 0;
+      padding: 0;
+      white-space: nowrap;
+    }
+  }
+
+  .group th {
+    color: var(--bv-ink-muted);
+  }
+}
+
+.cell {
+  text-align: center;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--bv-primary);
+  }
+
+  &--changed {
+    background: var(--bv-warning-soft);
+  }
+}
+
+.legend {
+  margin-top: var(--bv-space-3);
+}

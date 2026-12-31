@@ -10,7 +10,7 @@
         Places réservées au contrôleur :
         <strong>{{ d.quota_seats.length ? d.quota_seats.map(seatLabel).join(', ') : 'aucune' }}</strong>
       </span>
-      @if (canPlan && open()) {
+      @if (canPlan() && open()) {
         <span class="quota__edit">
           <input class="input" type="number" min="0" max="20" aria-label="Nombre de places réservées" [ngModel]="quota()" (ngModelChange)="quota.set(+$event)" />
           <button type="button" class="btn btn--sm" [disabled]="busy() || quota() === d.quota_seats.length" (click)="saveQuota()">Appliquer</button>
@@ -42,7 +42,7 @@
         ({{ i.amount | money }} encaissés par {{ i.staff_name }} à {{ i.sold_at | date: 'HH:mm' }})
         @if (i.resolved_at) {
           <div class="small">{{ i.resolution }}</div>
-        } @else if (canPlan) {
+        } @else if (canPlan()) {
           <div class="issue-fix">
             <input class="input" placeholder="Ce qui a été fait (remboursé, billet émis…)" [value]="resolution()[i.id] ?? ''"
               (input)="setResolution(i.id, $any($event.target).value)" />
@@ -52,13 +52,21 @@
       </div>
     }
 
-    @if (d.handover; as h) {
+    @for (h of d.handovers; track h.received_at) {
       <p class="alert" [class.alert--success]="h.difference === 0">
         Caisse remise à {{ h.agency_name }} le {{ h.received_at | date: 'dd/MM à HH:mm' }} ({{ h.received_by_name }}) :
         {{ h.counted_cash | money }} comptés pour {{ h.expected_cash | money }} attendus
         @if (h.difference !== 0) { · <strong>écart {{ h.difference | money }}</strong> — {{ h.note }} }
       </p>
-    } @else if (canReceive && d.sales_count > 0) {
+    }
+    @if (d.remaining_cash > 0) {
+      <p class="small">
+        Reste à remettre : <strong>{{ d.remaining_cash | money }}</strong>
+        @if (d.issues_cash > 0) { (dont {{ d.issues_cash | money }} de ventes en anomalie) }
+        @if (d.handovers.length) { — ventes arrivées après la dernière remise }
+      </p>
+    }
+    @if (canReceive && d.remaining_cash > 0) {
       <form class="handover stack-sm" (ngSubmit)="handOver()">
         <h3 class="small strong">Recevoir la caisse du contrôleur</h3>
         @if (needsAgency) {

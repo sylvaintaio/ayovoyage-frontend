@@ -28,5 +28,23 @@ describe('AdminLayoutComponent', () => {
     expect(text).toContain('Vente au guichet');
     expect(text).not.toContain('Plans de sièges');
     expect(text).not.toContain('Paramètres');
+    expect(text).not.toContain('Factures');
+    expect(text).not.toContain('Rôles et droits');
+  });
+
+  it('suit les droits accordés à la personne', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminLayoutComponent],
+      providers: [provideRouter([]), provideHttpClient()],
+    }).compileComponents();
+    TestBed.inject(AuthStore).me.set({
+      type: 'staff',
+      staff: { id: '1', company_id: 'c', email: 'c@x', full_name: 'C', phone: '', role: 'cashier', permissions: ['fleet.manage'] },
+    });
+    const fixture = TestBed.createComponent(AdminLayoutComponent);
+    await fixture.whenStable();
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain('Plans de sièges');
+    expect(text).not.toContain('Vente au guichet');
   });
 });

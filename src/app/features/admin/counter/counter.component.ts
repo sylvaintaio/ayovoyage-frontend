@@ -35,6 +35,7 @@ import {
 
 type PayMode = 'cash' | 'mobile_money' | 'online' | 'later';
 import { AuthStore } from '../../../core/auth/auth.store';
+import { DialogService } from '../../../core/dialog/dialog.service';
 import { apiErrorMessage, apiErrorStatus } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/notify/toast.service';
 import { localDate } from '../../../shared/dates';
@@ -43,6 +44,7 @@ import { invoicePdfUrl } from '../../../shared/ui/invoice-list/invoice-list.comp
 import { SeatMapComponent } from '../../../shared/ui/seat-map/seat-map.component';
 import { StateComponent } from '../../../shared/ui/state/state.component';
 import { ApiUrlPipe } from '../../../shared/pipes/api-url.pipe';
+import { CollectDialogComponent } from '../collect/collect-dialog/collect-dialog.component';
 
 /**
  * Montée par défaut au guichet : l'arrêt de l'agence du vendeur, sinon le premier arrêt de montée.
@@ -76,6 +78,7 @@ export class CounterComponent implements OnInit, OnDestroy {
   private readonly api = inject(Api);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthStore);
+  private readonly dialog = inject(DialogService);
 
   protected readonly date = signal(localDate());
   protected readonly departures = signal<AdminDeparture[]>([]);
@@ -97,7 +100,14 @@ export class CounterComponent implements OnInit, OnDestroy {
   protected readonly payMode = signal<PayMode>('cash');
   protected readonly payRef = signal('');
   /** Paiement en ligne lancé : en attente de la confirmation du voyageur sur son téléphone. */
-  protected readonly waiting = signal<{ booking: BookingDetail; departureId: string; paymentId: string; url: string } | null>(null);
+  protected readonly waiting = signal<{
+    booking: BookingDetail;
+    departureId: string;
+    paymentId: string;
+    url: string;
+    /** Demande refusée ou non partie : les places restent gardées, on relance ou on encaisse autrement. */
+    failed?: string;
+  } | null>(null);
   /** Réservation prise sans paiement (appel) : à encaisser avant l'heure limite. */
   protected readonly reserved = signal<BookingDetail | null>(null);
   private providers: ProviderInfo[] = [];
@@ -189,7 +199,7 @@ export class CounterComponent implements OnInit, OnDestroy {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const agencyId = this.auth.hasRole('company_admin')
+      const agencyId = this.auth.can('agencies.all')
         ? undefined
         : this.auth.me()?.staff?.agency_id;
       const list = await this.api.invoke(listDepartures, {
@@ -266,20 +276,26 @@ export class CounterComponent implements OnInit, OnDestroy {
 
   /** Paiement Mobile Money du voyageur : page du fournisseur ouverte sur l'écran de l'agent, le voyageur confirme sur son téléphone. */
   private async startOnlinePayment(booking: BookingDetail, departureId: string): Promise<void> {
+    this.stopPolling();
+    // Affichée avant la demande : si elle échoue, l'agent garde la réservation sous les yeux.
+    this.waiting.set({ booking, departureId, paymentId: '', url: '' });
     const provider = this.onlineProvider();
     if (!provider) {
-      this.toast.error('Aucun paiement en ligne n’est activé : encaissez en espèces ou réservez.');
+      this.failWaiting('Aucun paiement en ligne n’est activé : encaissez autrement.');
       return;
     }
-    const payment = await this.api.invoke(createStaffPayment, {
-      id: booking.id,
-      'Idempotency-Key': crypto.randomUUID(),
-      body: { provider, method: 'mobile_money', payer_phone: booking.contact_phone },
-    });
-    const url = payment.checkout_url ?? '';
-    this.waiting.set({ booking, departureId, paymentId: payment.id, url });
+    try {
+      const payment = await this.api.invoke(createStaffPayment, {
+        id: booking.id,
+        'Idempotency-Key': crypto.randomUUID(),
+        body: { provider, method: 'mobile_money', payer_phone: booking.contact_phone },
+      });
+      this.waiting.set({ booking, departureId, paymentId: payment.id, url: payment.checkout_url ?? '' });
+    } catch (err) {
+      this.failWaiting(apiErrorMessage(err));
+      return;
+    }
     this.openCheckout();
-    this.stopPolling();
     const started = Date.now();
     this.poll = setInterval(() => {
       if (Date.now() - started > 15 * 60_000) {
@@ -300,25 +316,63 @@ export class CounterComponent implements OnInit, OnDestroy {
   /** Statut vérifié auprès du fournisseur ; confirmé → billets à imprimer. */
   protected async checkPayment(): Promise<void> {
     const w = this.waiting();
-    if (!w) {
+    if (!w?.paymentId) {
       return;
     }
     try {
       const p = await this.api.invoke(getStaffPayment, { id: w.paymentId });
+      // Réponse d'une demande remplacée entre-temps : ignorée.
+      if (this.waiting()?.paymentId !== w.paymentId) {
+        return;
+      }
       if (p.booking_status === 'confirmed') {
-        this.stopPolling();
-        this.waiting.set(null);
-        const detail = await this.api.invoke(getBooking, { id: w.booking.id });
-        this.resetForm();
-        await Promise.all([this.choose(w.departureId), this.loadDepartures()]);
-        this.sold.set(detail);
-        this.toast.success(`Paiement reçu : vente ${detail.reference} confirmée.`);
+        await this.finishWaiting(await this.api.invoke(getBooking, { id: w.booking.id }), w.departureId);
       } else if (p.status === 'failed' || p.status === 'cancelled') {
-        this.stopPolling();
-        this.toast.error('Paiement refusé ou annulé par le voyageur.');
+        this.failWaiting('Paiement refusé ou annulé par le voyageur.');
       }
     } catch {
       // réseau : nouvel essai au prochain passage
+    }
+  }
+
+  private failWaiting(message: string): void {
+    this.stopPolling();
+    this.waiting.update((w) => w && { ...w, failed: message });
+    this.toast.error(message);
+  }
+
+  private async finishWaiting(detail: BookingDetail, departureId: string): Promise<void> {
+    this.stopPolling();
+    this.waiting.set(null);
+    this.resetForm();
+    await Promise.all([this.choose(departureId), this.loadDepartures()]);
+    this.sold.set(detail);
+    this.toast.success(`Paiement reçu : vente ${detail.reference} confirmée.`);
+  }
+
+  /** Nouvelle demande pour la même réservation, sans reprendre d'autres places. */
+  protected async retryPayment(): Promise<void> {
+    const w = this.waiting();
+    if (!w) {
+      return;
+    }
+    this.selling.set(true);
+    try {
+      await this.startOnlinePayment(w.booking, w.departureId);
+    } finally {
+      this.selling.set(false);
+    }
+  }
+
+  /** Le voyageur paie finalement en espèces : la même réservation est encaissée. */
+  protected async collectWaiting(): Promise<void> {
+    const w = this.waiting();
+    if (!w) {
+      return;
+    }
+    const detail = await this.dialog.open<BookingDetail, BookingDetail>(CollectDialogComponent, w.booking);
+    if (detail) {
+      await this.finishWaiting(detail, w.departureId);
     }
   }
 

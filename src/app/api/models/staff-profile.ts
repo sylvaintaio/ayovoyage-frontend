@@ -7,6 +7,7 @@ export interface StaffProfile {
   email: string;
   full_name: string;
   id: string;
+  permissions?: Array<string>;
   phone: string;
   role: string;
 }

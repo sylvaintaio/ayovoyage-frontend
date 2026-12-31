@@ -12,13 +12,14 @@ import {
   listPaymentProviders,
 } from '../../../api/functions';
 import { BookingDetail, PayLaterAgency, PayLaterOffer, ProviderInfo } from '../../../api/models';
-import { apiErrorMessage } from '../../../core/http/api-error';
+import { apiErrorMessage, apiErrorStatus } from '../../../core/http/api-error';
 import { ToastService } from '../../../core/notify/toast.service';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { CountdownComponent } from '../../../shared/ui/countdown/countdown.component';
 import { BookingStepsComponent } from '../sections/booking-steps/booking-steps.component';
 import { StateComponent } from '../../../shared/ui/state/state.component';
 import { reloadOn } from '../../../shared/reload-on';
+import { forgetPaymentKey, paymentKey } from './payment-key';
 
 /** Paiement d'une réservation en attente (redirection vers l'agrégateur). */
 @Component({
@@ -108,14 +109,15 @@ export class PaymentComponent {
     try {
       const payment = await this.api.invoke(createPayment, {
         id: b.id,
-        'Idempotency-Key': this.idempotencyKey(b.id),
+        'Idempotency-Key': paymentKey(b.id, [this.provider(), this.method(), this.payerPhone()]),
         body: {
           provider: this.provider(),
           method: this.method() as 'mobile_money' | 'card',
           payer_phone: this.payerPhone(),
         },
       });
-      if (payment.provider === 'mock' || !payment.checkout_url) {
+      // Déjà réglé (retour en arrière, second onglet) : on affiche le résultat, pas une nouvelle page de paiement.
+      if (payment.provider === 'mock' || payment.status !== 'pending' || !payment.checkout_url) {
         await this.router.navigate(['/reservation', b.id, 'confirmation'], {
           queryParams: { paiement: payment.id },
         });
@@ -124,7 +126,11 @@ export class PaymentComponent {
       }
     } catch (err) {
       this.toast.error(apiErrorMessage(err));
-      sessionStorage.removeItem(`bv-pay-${b.id}`);
+      // Réseau coupé ou serveur en panne : le paiement existe peut-être, la même clé le retrouvera.
+      const status = apiErrorStatus(err);
+      if (status >= 400 && status < 500) {
+        forgetPaymentKey(b.id);
+      }
     } finally {
       this.paying.set(false);
     }
@@ -152,16 +158,5 @@ export class PaymentComponent {
     } finally {
       this.choosing.set(false);
     }
-  }
-
-  /** Même clé en cas de nouvelle tentative : jamais de double paiement. */
-  private idempotencyKey(bookingId: string): string {
-    const storageKey = `bv-pay-${bookingId}`;
-    let key = sessionStorage.getItem(storageKey);
-    if (!key) {
-      key = crypto.randomUUID();
-      sessionStorage.setItem(storageKey, key);
-    }
-    return key;
   }
 }

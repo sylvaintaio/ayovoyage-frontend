@@ -223,6 +223,14 @@ export type { AdjustLoyaltyPoints$Params as AdjustLoyaltyPoints$Params } from '.
 export { adjustLoyaltyPoints as adjustLoyaltyPoints } from './fn/admin-fidelite/adjust-loyalty-points';
 export type { GetLoyaltyStats$Params as GetLoyaltyStats$Params } from './fn/admin-fidelite/get-loyalty-stats';
 export { getLoyaltyStats as getLoyaltyStats } from './fn/admin-fidelite/get-loyalty-stats';
+export type { ListPermissions$Params as ListPermissions$Params } from './fn/admin-roles-et-droits/list-permissions';
+export { listPermissions as listPermissions } from './fn/admin-roles-et-droits/list-permissions';
+export type { UpdateRolePermissions$Params as UpdateRolePermissions$Params } from './fn/admin-roles-et-droits/update-role-permissions';
+export { updateRolePermissions as updateRolePermissions } from './fn/admin-roles-et-droits/update-role-permissions';
+export type { GetStaffPermissions$Params as GetStaffPermissions$Params } from './fn/admin-roles-et-droits/get-staff-permissions';
+export { getStaffPermissions as getStaffPermissions } from './fn/admin-roles-et-droits/get-staff-permissions';
+export type { UpdateStaffPermissions$Params as UpdateStaffPermissions$Params } from './fn/admin-roles-et-droits/update-staff-permissions';
+export { updateStaffPermissions as updateStaffPermissions } from './fn/admin-roles-et-droits/update-staff-permissions';
 export type { ListPricingRules$Params as ListPricingRules$Params } from './fn/promotions/list-pricing-rules';
 export { listPricingRules as listPricingRules } from './fn/promotions/list-pricing-rules';
 export type { CreatePricingRule$Params as CreatePricingRule$Params } from './fn/promotions/create-pricing-rule';
@@ -253,6 +261,10 @@ export type { ListReviews$Params as ListReviews$Params } from './fn/avis/list-re
 export { listReviews as listReviews } from './fn/avis/list-reviews';
 export type { ModerateReview$Params as ModerateReview$Params } from './fn/avis/moderate-review';
 export { moderateReview as moderateReview } from './fn/avis/moderate-review';
+export type { GetMyBookingReview$Params as GetMyBookingReview$Params } from './fn/avis/get-my-booking-review';
+export { getMyBookingReview as getMyBookingReview } from './fn/avis/get-my-booking-review';
+export type { SubmitMyBookingReview$Params as SubmitMyBookingReview$Params } from './fn/avis/submit-my-booking-review';
+export { submitMyBookingReview as submitMyBookingReview } from './fn/avis/submit-my-booking-review';
 export type { ListPublicReviews$Params as ListPublicReviews$Params } from './fn/avis/list-public-reviews';
 export { listPublicReviews as listPublicReviews } from './fn/avis/list-public-reviews';
 export type { GetReviewInvitation$Params as GetReviewInvitation$Params } from './fn/avis/get-review-invitation';
@@ -355,6 +367,8 @@ export type { SearchDepartures$Params as SearchDepartures$Params } from './fn/pu
 export { searchDepartures as searchDepartures } from './fn/public-recherche-de-departs/search-departures';
 export type { GetPublicDeparture$Params as GetPublicDeparture$Params } from './fn/public-recherche-de-departs/get-public-departure';
 export { getPublicDeparture as getPublicDeparture } from './fn/public-recherche-de-departs/get-public-departure';
+export type { GetPublicTrip$Params as GetPublicTrip$Params } from './fn/public-recherche-de-departs/get-public-trip';
+export { getPublicTrip as getPublicTrip } from './fn/public-recherche-de-departs/get-public-trip';
 export type { GetMe$Params as GetMe$Params } from './fn/mon-compte/get-me';
 export { getMe as getMe } from './fn/mon-compte/get-me';
 export type { UpdateMyProfile$Params as UpdateMyProfile$Params } from './fn/mon-compte/update-my-profile';

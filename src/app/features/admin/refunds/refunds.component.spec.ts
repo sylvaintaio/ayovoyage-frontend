@@ -18,10 +18,11 @@ describe('RefundsComponent', () => {
     const req = TestBed.inject(HttpTestingController).expectOne((r) => r.url === '/api/v1/admin/refunds');
     expect(req.request.params.get('status')).toBe('requested');
     req.flush([{ id: 'r1', booking_id: 'b1', booking_reference: 'BV123', amount: 10800, reason: 'Changement de programme',
-      status: 'requested', requested_by_type: 'customer', created_at: '2026-10-08T09:00:00Z' }]);
+      status: 'requested', duplicate: true, requested_by_type: 'customer', created_at: '2026-10-08T09:00:00Z' }]);
     await settle(fixture);
     const text: string = fixture.nativeElement.textContent;
     expect(text).toContain('BV123');
     expect(text).toContain('Approuver');
+    expect(text).toContain('Paiement en double');
   });
 });

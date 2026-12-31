@@ -7,13 +7,18 @@ import { OnboardKit } from '../models/onboard-kit';
 import { StopVisit } from '../models/stop-visit';
 export interface Manifest {
   boarded: number;
+
+  /**
+   * Je suis le contrôleur du départ (ou administrateur) : arrêts et caisse à bord
+   */
+  controller: boolean;
   departure_id: string;
   expected: number;
   generated_at: string;
   missing: number;
 
   /**
-   * Contrôleur : places et prix pour vendre à bord, même sans réseau
+   * Contrôleur avec le droit onboard.sell : places et prix pour vendre à bord, même sans réseau
    */
   onboard?: OnboardKit;
   passengers: Array<ManifestEntry>;
@@ -22,6 +27,11 @@ export interface Manifest {
    * Arrêts du départ, dans l'ordre : en attente et descentes par arrêt
    */
   stops: Array<DepartureStop>;
+
+  /**
+   * Lien public de suivi, à montrer aux voyageurs (QR code)
+   */
+  track_url?: string;
 
   /**
    * Journal des arrêts déjà déclarés

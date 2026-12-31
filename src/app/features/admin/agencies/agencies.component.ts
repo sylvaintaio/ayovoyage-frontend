@@ -43,6 +43,6 @@ export class AdminAgenciesComponent implements OnInit {
 
   /** Un chef d'agence ne peut modifier que la sienne. */
   protected canEdit(a: Agency): boolean {
-    return this.auth.hasRole('company_admin') || this.auth.me()?.staff?.agency_id === a.id;
+    return this.auth.can('agencies.update') && this.auth.canUseAgency(a.id);
   }
 }

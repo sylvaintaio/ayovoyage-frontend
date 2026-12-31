@@ -20,6 +20,7 @@ import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { BookingStepsComponent } from '../sections/booking-steps/booking-steps.component';
 import { QrCodeComponent } from '../../../shared/ui/qr-code/qr-code.component';
 import { ApiUrlPipe } from '../../../shared/pipes/api-url.pipe';
+import { forgetPaymentKey } from '../payment/payment-key';
 import { API_URL } from '../../../core/http/api-url';
 
 const POLL_MS = 3000;
@@ -74,6 +75,9 @@ export class ConfirmationComponent {
     try {
       const p = await this.api.invoke(getPayment, { id: paymentId });
       this.payment.set(p);
+      if (p.status === 'failed' || p.status === 'cancelled') {
+        forgetPaymentKey(this.id());
+      }
       if (p.status !== 'pending') {
         await this.loadBooking();
         return;

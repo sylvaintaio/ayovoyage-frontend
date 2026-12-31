@@ -25,7 +25,7 @@ export class AdminLoyaltyComponent implements OnInit {
 
   protected readonly stats = signal<GetLoyaltyStatsResponse | null>(null);
   protected readonly saving = signal(false);
-  protected readonly isAdmin = this.auth.hasRole('company_admin');
+  protected readonly isAdmin = this.auth.can('loyalty.manage');
 
   protected readonly form = this.fb.group({
     program: this.fb.group({

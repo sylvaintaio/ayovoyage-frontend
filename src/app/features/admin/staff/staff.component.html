@@ -59,6 +59,9 @@
                 @if (isAdmin) {
                   <div class="row-actions">
                     <button type="button" class="btn btn--sm" (click)="edit(s)">Modifier</button>
+                    @if (s.role !== 'company_admin') {
+                      <button type="button" class="btn btn--sm btn--ghost" (click)="permissions(s)">Droits</button>
+                    }
                     @if (s.mfa_enabled && s.id !== auth.me()?.staff?.id) {
                       <button type="button" class="btn btn--sm btn--ghost" (click)="resetMfa(s)">
                         Réinitialiser la 2FA
@@ -129,7 +132,7 @@
           ><input type="checkbox" formControlName="is_active" /> Compte actif</label
         >
         <p class="field__hint">
-          Désactiver ou changer le rôle déconnecte immédiatement la personne.
+          Désactiver ou changer le rôle déconnecte immédiatement la personne. Changer le rôle efface ses droits particuliers.
         </p>
       }
       <div class="form-actions">

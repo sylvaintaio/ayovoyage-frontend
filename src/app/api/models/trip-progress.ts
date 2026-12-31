@@ -20,6 +20,11 @@ export interface TripProgress {
    */
   delay_minutes: number;
   departure_status: string;
+
+  /**
+   * Lien de suivi sans compte, à partager avec ses proches
+   */
+  share_url: string;
   stops: Array<DepartureStop>;
   updated_at: string;
 

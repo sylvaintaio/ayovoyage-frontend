@@ -21,6 +21,11 @@ export interface AdminDeparture {
   notes: string;
 
   /**
+   * Agence d'où part le car (périmètre d'un chef d'agence)
+   */
+  origin_agency_id?: string;
+
+  /**
    * Charge maximale sur un tronçon : places libres = seat_count - peak_seats (sold_seats compte les passagers, revente comprise)
    */
   peak_seats: number;
@@ -45,6 +50,11 @@ export interface AdminDeparture {
    * Arrêts et heures prévues
    */
   stops?: Array<DepartureStop>;
+
+  /**
+   * Lien public de suivi (fiche du départ), à donner aux voyageurs
+   */
+  track_url?: string;
 
   /**
    * Journal des arrêts (heures réelles, arrêts imprévus)

@@ -219,7 +219,7 @@ export class DepartureFormComponent implements OnInit {
       }
     }
     try {
-      const canListStaff = this.auth.hasRole('company_admin', 'agency_manager');
+      const canListStaff = this.auth.can('staff.view');
       const [routes, buses, staff] = await Promise.all([
         this.api.invoke(listRoutes),
         this.api.invoke(listBuses),
@@ -227,7 +227,10 @@ export class DepartureFormComponent implements OnInit {
       ]);
       const keepRoute = d?.route_id ?? s?.route_id ?? r?.route_id;
       const keepBus = d?.bus_id ?? s?.bus_id ?? r?.bus_id;
-      this.routes.set(routes.filter((x) => x.is_active || x.id === keepRoute));
+      // Lignes au départ de son agence (toutes avec le droit « Agir sur toutes les agences »).
+      this.routes.set(
+        routes.filter((x) => (x.is_active && this.auth.canUseAgency(x.origin_agency_id)) || x.id === keepRoute),
+      );
       this.buses.set(buses.filter((b) => b.status === 'active' || b.id === keepBus));
       this.drivers.set(staff.filter((s) => s.is_active && s.role === 'driver'));
       this.agents.set(staff.filter((s) => s.is_active && s.role === 'boarding_agent'));

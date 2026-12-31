@@ -1,0 +1,74 @@
+<div class="spread head">
+  <h1>Rôles et droits</h1>
+  <div class="cluster">
+    @if (changed().length) {
+      <button type="button" class="btn" [disabled]="saving()" (click)="draft.set({})">Annuler</button>
+    }
+    <button type="button" class="btn btn--primary" [disabled]="saving() || !changed().length" (click)="save()">
+      Enregistrer{{ changed().length ? ' (' + changed().length + ' rôle' + (changed().length > 1 ? 's' : '') + ')' : '' }}
+    </button>
+  </div>
+</div>
+<p class="muted intro">
+  Cochez ce que chaque rôle peut faire. Une modification s'applique immédiatement à toutes les personnes de ce rôle. Pour une
+  seule personne, réglez ses droits dans <a routerLink="/admin/personnel">Personnel</a>. Sans « Agir sur toutes les agences »,
+  un droit ne vaut que pour les départs, réservations et caisses de sa propre agence.
+</p>
+
+<bv-state [loading]="loading()" [error]="error()" (retry)="load()">
+  <div class="table-wrap">
+    <table class="table matrix">
+      <thead>
+        <tr>
+          <th scope="col">Droit</th>
+          @for (r of roles(); track r.role) {
+            <th scope="col" class="role">
+              {{ roleLabel(r.role) }}
+              @if (r.editable && !isDefault(r)) {
+                <button type="button" class="btn btn--sm btn--ghost" [disabled]="saving()" (click)="restore(r)">Droits d'origine</button>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      @for (g of groups(); track g.name) {
+        <tbody>
+          <tr class="group">
+            <th scope="rowgroup" [attr.colspan]="roles().length + 1">{{ g.name }}</th>
+          </tr>
+          @for (p of g.permissions; track p.code) {
+            <tr>
+              <th scope="row">
+                {{ p.label }}
+                @if (p.description) {
+                  <small>{{ p.description }}</small>
+                }
+              </th>
+              @for (r of roles(); track r.role) {
+                <td class="cell" [class.cell--changed]="granted(r).includes(p.code) !== r.defaults.includes(p.code)">
+                  @if (r.forbidden.includes(p.code)) {
+                    <span class="muted" title="Impossible : ce rôle n'utilise pas la double authentification">—</span>
+                  } @else {
+                    <input
+                      type="checkbox"
+                      [attr.aria-label]="p.label + ' : ' + roleLabel(r.role)"
+                      [checked]="granted(r).includes(p.code)"
+                      [disabled]="!r.editable || saving()"
+                      (change)="toggle(r, p.code, $any($event.target).checked)"
+                    />
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      }
+    </table>
+  </div>
+  <p class="muted small legend">
+    Case surlignée : différente des droits d'origine. « — » : droit sensible, réservé aux rôles protégés par la double
+    authentification. L'administrateur garde tous les droits ; les comptes, les droits et les paramètres de la compagnie lui
+    restent réservés. Responsable à bord, le
+    contrôleur d'un départ garde toujours les scans, les arrêts et sa caisse ; « Vendre à bord » se règle ici.
+  </p>
+</bv-state>

@@ -44,6 +44,8 @@ export class DepartureOnboardComponent {
   readonly departureId = input.required<string>();
   readonly departureStatus = input<string>('scheduled');
   readonly stops = input<DepartureStop[]>([]);
+  /** Agence de départ : sans le droit « toutes les agences », seule la sienne se gère ici. */
+  readonly originAgencyId = input<string | undefined>();
   /** Agences proposées pour recevoir la caisse (personnel du siège). */
   protected readonly agencies = signal<Agency[]>([]);
 
@@ -55,9 +57,11 @@ export class DepartureOnboardComponent {
   protected readonly agencyId = signal('');
   protected readonly resolution = signal<Record<string, string>>({});
 
-  protected readonly canPlan =
-    this.auth.hasRole('company_admin') || this.auth.hasRole('agency_manager');
-  protected readonly canReceive = this.canPlan || this.auth.hasRole('cashier');
+  protected readonly canPlan = computed(
+    () => this.auth.can('departures.manage') && this.auth.canUseAgency(this.originAgencyId()),
+  );
+  /** La caisse peut être rendue dans n'importe quelle agence (terminus compris). */
+  protected readonly canReceive = this.auth.can('cash.manage');
   /** Personnel du siège : choisit l'agence qui reçoit la caisse. */
   protected readonly needsAgency = !this.auth.me()?.staff?.agency_id;
   protected readonly open = computed(
@@ -66,7 +70,7 @@ export class DepartureOnboardComponent {
   protected readonly gap = computed(() => {
     const d = this.data();
     const c = this.counted();
-    return d && c !== null ? c - d.cash : 0;
+    return d && c !== null ? c - d.remaining_cash : 0;
   });
 
   constructor() {
@@ -144,6 +148,8 @@ export class DepartureOnboardComponent {
           },
         }),
       );
+      this.counted.set(null);
+      this.note.set('');
       this.toast.success('Caisse du contrôleur reçue.');
     });
   }

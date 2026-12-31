@@ -8,7 +8,7 @@ import { provideApiConfiguration } from '../../../api/api-configuration';
 import { DeparturesComponent, groupByDay } from './departures.component';
 
 describe('DeparturesComponent', () => {
-  it('masque la programmation pour un agent d’embarquement', async () => {
+  it('masque la programmation pour un contrôleur', async () => {
     await TestBed.configureTestingModule({
       imports: [DeparturesComponent],
       providers: [

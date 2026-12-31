@@ -4,7 +4,7 @@
       <span class="eyebrow">Votre avis</span>
       @if (done()) {
         <h1>Merci {{ inv.first_name }} !</h1>
-        @if ((rating() ?? 5) <= 2) {
+        @if (unhappy()) {
           <p class="lead">
             Nous sommes désolés que votre voyage ne se soit pas bien passé. Notre service client a reçu votre avis
             et vous recontactera rapidement.
@@ -26,31 +26,14 @@
           · {{ inv.departure_at | date: 'EEEE d MMMM, HH:mm' }} · {{ inv.company_name }}
         </p>
 
-        <form class="card stack" (ngSubmit)="send()">
-          <bv-star-rating label="Note globale" name="rating" size="lg" [(value)]="rating" />
-          <div class="details">
-            <bv-star-rating label="Ponctualité" name="punctuality" [(value)]="punctuality" />
-            <bv-star-rating label="Confort du bus" name="comfort" [(value)]="comfort" />
-            <bv-star-rating label="Accueil et équipage" name="staff" [(value)]="staff" />
-            <bv-star-rating label="Propreté" name="cleanliness" [(value)]="cleanliness" />
-          </div>
-          <div class="field">
-            <label for="rv-comment">Votre commentaire (facultatif)</label>
-            <textarea id="rv-comment" name="comment" class="textarea" rows="4" maxlength="1000"
-              placeholder="Ce qui vous a plu, ce que nous pouvons améliorer…"
-              [ngModel]="comment()" (ngModelChange)="comment.set($event)"></textarea>
-          </div>
-          <label class="checkbox">
-            <input type="checkbox" name="consent" [ngModel]="consent()" (ngModelChange)="consent.set($event)" />
-            J’accepte que mon avis soit publié sur le site avec mon prénom ({{ inv.first_name }}) et ma ville de départ.
-          </label>
-          @if (sendError(); as e) {
-            <p class="alert alert--danger" role="alert">{{ e }}</p>
-          }
-          <button type="submit" class="btn btn--primary btn--lg btn--block" [disabled]="sending()">
-            {{ sending() ? 'Envoi…' : 'Envoyer mon avis' }}
-          </button>
-        </form>
+        <bv-review-form
+          [firstName]="inv.first_name"
+          [hasDriver]="inv.has_driver"
+          [hasController]="inv.has_controller"
+          [sending]="sending()"
+          [error]="sendError()"
+          (submitted)="send($event)"
+        />
       }
     }
   </bv-state>

@@ -21,6 +21,7 @@ import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { SeatMapComponent } from '../../../shared/ui/seat-map/seat-map.component';
 import { DepartureCargoComponent } from '../departure-cargo/departure-cargo.component';
 import { DepartureOnboardComponent } from '../departure-onboard/departure-onboard.component';
+import { QrCodeComponent } from '../../../shared/ui/qr-code/qr-code.component';
 import { StateComponent } from '../../../shared/ui/state/state.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import {
@@ -131,6 +132,7 @@ const ACTION_LABELS: Record<Target, string> = {
 @Component({
   selector: 'bv-departure-detail',
   imports: [
+    QrCodeComponent,
     StateComponent,
     StatusBadgeComponent,
     SeatMapComponent,
@@ -161,7 +163,13 @@ export class DepartureDetailComponent {
   protected readonly blockReason = signal('');
   protected readonly busy = signal(false);
 
-  protected readonly isManager = this.auth.hasRole('company_admin', 'agency_manager');
+  /** Le départ part-il de l'agence de la personne (ou agit-elle sur toutes) ? */
+  private readonly inScope = computed(() =>
+    this.auth.canUseAgency(this.data()?.departure.origin_agency_id),
+  );
+  protected readonly isManager = computed(
+    () => this.auth.can('departures.manage') && this.inScope(),
+  );
   protected readonly isField = this.auth.hasRole(
     'company_admin',
     'agency_manager',
@@ -190,7 +198,9 @@ export class DepartureDetailComponent {
 
   protected readonly actions = computed(() => {
     const status = this.data()?.departure.status ?? '';
-    return (NEXT[status] ?? []).filter((s) => this.isManager || s !== 'cancelled');
+    return (NEXT[status] ?? []).filter((s) =>
+      s === 'cancelled' ? this.auth.can('departures.cancel') && this.inScope() : this.isManager(),
+    );
   });
 
   constructor() {
@@ -234,7 +244,7 @@ export class DepartureDetailComponent {
     }
     this.busy.set(true);
     try {
-      if (this.isManager) {
+      if (this.isManager()) {
         const res = await this.api.invoke(changeDepartureStatus, { id: d.id, body: { status } });
         if (res.bookings_cancelled) {
           this.toast.info(

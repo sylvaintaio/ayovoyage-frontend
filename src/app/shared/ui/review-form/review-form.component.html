@@ -1,0 +1,41 @@
+<form class="card stack" (ngSubmit)="send()">
+  <bv-star-rating label="Note globale" name="rating" size="lg" [(value)]="rating" />
+  <div class="details">
+    <bv-star-rating label="Ponctualité" name="punctuality" [(value)]="punctuality" />
+    <bv-star-rating label="Confort du bus" name="comfort" [(value)]="comfort" />
+    <bv-star-rating label="Propreté" name="cleanliness" [(value)]="cleanliness" />
+    @if (hasDriver()) {
+      <bv-star-rating label="Chauffeur (conduite, prudence)" name="driver" [(value)]="driver" />
+    }
+    @if (hasController()) {
+      <bv-star-rating label="Contrôleur (accueil, aide)" name="controller" [(value)]="controller" />
+    }
+    @if (!hasDriver() && !hasController()) {
+      <bv-star-rating label="Accueil et équipage" name="staff" [(value)]="staff" />
+    }
+  </div>
+  <div class="field">
+    <label for="rv-comment">Votre commentaire sur le voyage (facultatif)</label>
+    <textarea id="rv-comment" name="comment" class="textarea" rows="4" maxlength="1000"
+      placeholder="Ce qui vous a plu, ce que nous pouvons améliorer…"
+      [ngModel]="comment()" (ngModelChange)="comment.set($event)"></textarea>
+  </div>
+  <div class="field">
+    <label for="rv-crew">Un mot sur le chauffeur ou le contrôleur (facultatif)</label>
+    <textarea id="rv-crew" name="crew" class="textarea" rows="3" maxlength="1000" aria-describedby="rv-crew-aide"
+      [ngModel]="crewComment()" (ngModelChange)="crewComment.set($event)"></textarea>
+    <p id="rv-crew-aide" class="small muted">Lu seulement par les responsables de la compagnie, jamais publié.</p>
+  </div>
+  <label class="checkbox">
+    <input type="checkbox" name="consent" [ngModel]="consent()" (ngModelChange)="consent.set($event)" />
+    J’accepte que ma note et mon commentaire sur le voyage soient publiés sur le site avec mon prénom ({{ firstName() }}) et ma ville de départ.
+  </label>
+  @if (missing()) {
+    <p class="alert alert--danger" role="alert">Choisissez une note globale.</p>
+  } @else if (error()) {
+    <p class="alert alert--danger" role="alert">{{ error() }}</p>
+  }
+  <button type="submit" class="btn btn--primary btn--lg btn--block" [disabled]="sending()">
+    {{ sending() ? 'Envoi…' : 'Envoyer mon avis' }}
+  </button>
+</form>
