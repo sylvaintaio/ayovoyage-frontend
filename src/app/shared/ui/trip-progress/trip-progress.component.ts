@@ -16,7 +16,9 @@ const REASONS: Record<StopVisitView['reason'], string> = {
   police: 'Contrôle de police',
   breakdown: 'Panne',
   puncture: 'Crevaison',
-  pause: 'Pause non prévue',
+  pause: 'Pause',
+  dropoff: 'Descente d’un passager',
+  pickup: 'Montée d’un passager',
   traffic: 'Embouteillage',
   other: 'Autre',
 };
@@ -26,7 +28,14 @@ export interface TripEntry {
   stop?: DepartureStop;
   visit?: StopVisitView;
   reason?: string;
+  /** Incident (contrôle, panne…), et non pause, descente ou montée d'un voyageur. */
+  incident?: boolean;
+  /** Arrêt dépassé sans s'y arrêter. */
+  skipped?: boolean;
 }
+
+/** Arrêts normaux d'un voyage, à ne pas présenter comme des incidents. */
+export const ROUTINE_STOPS: readonly string[] = ['pause', 'dropoff', 'pickup'];
 
 const time = (iso: string) => new Date(iso).getTime();
 
@@ -39,10 +48,21 @@ export function tripEntries(t: TripProgress): TripEntry[] {
   }));
   const unplanned: TripEntry[] = t.visits
     .filter((v) => v.seq == null)
-    .map((visit) => ({ id: visit.id, visit, reason: REASONS[visit.reason] }));
+    .map((visit) => ({ id: visit.id, visit, reason: REASONS[visit.reason], incident: !ROUTINE_STOPS.includes(visit.reason) }));
   const reached = [...planned, ...unplanned].filter((e) => e.visit);
   reached.sort((a, b) => time(a.visit!.arrived_at) - time(b.visit!.arrived_at));
-  return [...reached, ...planned.filter((e) => !e.visit)];
+  // Un arrêt dépassé reste à sa place, juste avant l'arrêt suivant réellement fait ; le premier, avant tout arrêt en route.
+  const left = planned.filter((e) => !e.visit);
+  const out: TripEntry[] = [];
+  for (const e of reached) {
+    const before = e.stop?.seq ?? 1;
+    while (left.length && left[0].stop!.seq < before) {
+      const s = left.shift()!;
+      out.push({ ...s, skipped: s.stop!.seq > 0 });
+    }
+    out.push(e);
+  }
+  return [...out, ...left];
 }
 
 /** Le car est au terminus, ou le départ est annulé : plus rien à attendre. */
@@ -105,6 +125,11 @@ export class TripProgressComponent {
     const t = this.trip();
     const reached = Math.max(-1, ...(t?.visits ?? []).map((v) => v.seq ?? -1));
     return t?.stops.find((s) => s.seq > reached);
+  });
+  /** Fin prévue de la pause en cours à un arrêt de la ligne. */
+  protected readonly pauseEnd = computed(() => {
+    const c = this.current();
+    return c?.stop?.pause_minutes && c.visit ? time(c.visit.arrived_at) + c.stop.pause_minutes * 60_000 : null;
   });
   protected readonly boarding = computed(() => this.trip()?.stops.find((s) => s.seq === this.trip()?.boarding_seq));
   protected readonly started = computed(() => {

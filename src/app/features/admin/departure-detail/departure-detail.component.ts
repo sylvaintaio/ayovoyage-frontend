@@ -29,6 +29,7 @@ import {
   DepartureFormResult,
 } from '../departure-form/departure-form.component';
 import { reloadOn } from '../../../shared/reload-on';
+import { ROUTINE_STOPS } from '../../../shared/ui/trip-progress/trip-progress.component';
 
 type Target = 'boarding' | 'departed' | 'arrived' | 'cancelled';
 
@@ -42,14 +43,17 @@ const REASONS: Record<string, string> = {
   police: 'Contrôle de police',
   breakdown: 'Panne',
   puncture: 'Crevaison',
-  pause: 'Pause non prévue',
+  pause: 'Pause',
+  dropoff: 'Descente d’un passager',
+  pickup: 'Montée d’un passager',
   traffic: 'Embouteillage',
   other: 'Autre',
 };
 
 /** Ligne de la frise du voyage : arrêt prévu (avec ses heures réelles) ou arrêt imprévu. */
 export interface TimelineItem {
-  kind: 'planned' | 'unplanned';
+  /** routine : pause, descente ou montée d'un voyageur en cours de route ; unplanned : incident. */
+  kind: 'planned' | 'routine' | 'unplanned';
   name: string;
   scheduledAt?: string;
   arrivedAt?: string;
@@ -97,7 +101,7 @@ export function buildTimeline(d: AdminDeparture): TimelineItem[] {
   }
   for (const v of visits.filter((x) => x.seq == null)) {
     items.push({
-      kind: 'unplanned',
+      kind: ROUTINE_STOPS.includes(v.reason) ? 'routine' : 'unplanned',
       name: REASONS[v.reason] ?? v.reason,
       reason: v.reason,
       note: v.note,

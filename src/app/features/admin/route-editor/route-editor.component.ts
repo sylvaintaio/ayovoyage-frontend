@@ -189,22 +189,35 @@ export class RouteEditorComponent implements OnInit {
     this.stops.update((rows) => rows.map((r, k) => (k === i ? { ...r, ...patch } : r)));
   }
 
-  /** Nouveau point d'arrêt : montée cochée par défaut s'il s'agit d'une agence (sauf au dernier arrêt). */
+  /** Nouveau point d'arrêt : on peut y monter et y descendre (sauf aux extrémités de la ligne). */
   protected choosePoint(i: number, id: string): void {
     const last = i === this.stops().length - 1;
-    const agency = this.isAgency(id);
-    this.update(i, { stop_point_id: id, can_board: agency && (i === 0 || !last), can_alight: i > 0 });
+    this.update(i, { stop_point_id: id, can_board: !last, can_alight: i > 0 });
     this.suggestName();
   }
 
+  /** Nouvel arrêt juste avant le terminus. */
   protected add(): void {
     const rows = this.stops();
-    const lastTime = rows.at(-1)?.time ?? this.departureTime();
-    this.stops.set([...rows, { ...this.row(false), time: lastTime }]);
+    const at = Math.max(rows.length - 1, 1);
+    this.stops.set([...rows.slice(0, at), { ...this.row(false), can_board: true, time: rows[at - 1]?.time ?? this.departureTime() }, ...rows.slice(at)]);
   }
 
   protected remove(i: number): void {
-    this.stops.update((rows) => rows.filter((_, k) => k !== i));
+    this.setRows(this.stops().filter((_, k) => k !== i));
+  }
+
+  /** Nouvel ordre : l'arrêt devenu premier ou dernier, ou qui ne l'est plus, reprend les règles de sa place. */
+  private setRows(rows: StopRow[]): void {
+    const before = this.stops();
+    const [first, last] = [before[0], before.at(-1)];
+    this.stops.set(
+      rows.map((r, i) => {
+        if (i === 0) return { ...r, can_board: true, can_alight: false, pause_minutes: 0 };
+        if (i === rows.length - 1) return { ...r, can_board: false, can_alight: true, pause_minutes: 0 };
+        return r === first || r === last ? { ...r, can_board: true, can_alight: true } : r;
+      }),
+    );
   }
 
   protected move(i: number, delta: -1 | 1): void {
@@ -212,7 +225,7 @@ export class RouteEditorComponent implements OnInit {
     const j = i + delta;
     if (j < 0 || j >= rows.length) return;
     [rows[i], rows[j]] = [rows[j], rows[i]];
-    this.stops.set(rows);
+    this.setRows(rows);
   }
 
   /** Change l'heure de référence : les heures de passage suivent. */

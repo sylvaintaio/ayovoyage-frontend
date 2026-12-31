@@ -35,7 +35,8 @@
         </div>
       </div>
       <p class="muted small">
-        Dans l'ordre de passage. On <strong>monte</strong> sur réservation dans une agence ; on <strong>descend</strong> à n'importe quel point d'arrêt.
+        Dans l'ordre de passage. Cochez <strong>Montée</strong> pour qu'on puisse réserver au départ de cette ville, même sans agence : le car s'y arrête pour prendre le voyageur.
+        Indiquez une <strong>pause</strong> pour les arrêts repas ou pipi (10 à 15 min). Le car ne s'arrête pas là où personne ne monte ni ne descend.
         Les points d'arrêt se gèrent dans <a routerLink="/admin/points-arret">Points d'arrêt</a>.
       </p>
       <div class="table-wrap">
@@ -73,7 +74,7 @@
                 </td>
                 <td class="center">
                   <input type="checkbox" [attr.aria-label]="'Montée à l’arrêt ' + (i + 1)" [ngModel]="s.can_board" (ngModelChange)="update(i, { can_board: $event })"
-                    [disabled]="first || last || !isAgency(s.stop_point_id)" />
+                    [disabled]="first || last" />
                 </td>
                 <td class="center">
                   <input type="checkbox" [attr.aria-label]="'Descente à l’arrêt ' + (i + 1)" [ngModel]="s.can_alight" (ngModelChange)="update(i, { can_alight: $event })"

@@ -55,6 +55,14 @@ export function defaultBoarding(stops: DepartureStop[], agencyId: string | undef
   return (open.find((s) => agencyId && s.agency_id === agencyId) ?? open[0])?.seq ?? 0;
 }
 
+/** Arrêts que le car a quittés, ou dépassés sans s'y arrêter. */
+export function leftStops(stops: DepartureStop[], visits: { seq?: number; departed_at?: string }[]): Set<number> {
+  const reached = Math.max(-1, ...visits.map((v) => v.seq ?? -1));
+  return new Set(
+    stops.map((s) => s.seq).filter((seq) => seq < reached || visits.some((v) => v.seq === seq && v.departed_at)),
+  );
+}
+
 /**
  * Vente au guichet : choix du départ, du trajet (montée → descente), des sièges et encaissement en espèces.
  * Le siège vendu disparaît immédiatement de l'application et du site, sur les tronçons du trajet.
@@ -146,7 +154,7 @@ export class CounterComponent implements OnInit, OnDestroy {
   protected readonly stops = computed(() => this.current()?.departure.stops ?? []);
   /** Arrêts déjà quittés par le car (journal du contrôleur) : plus de montée possible. */
   private readonly departed = computed(
-    () => new Set((this.current()?.departure.visits ?? []).filter((v) => v.seq != null && v.departed_at).map((v) => v.seq!)),
+    () => leftStops(this.stops(), this.current()?.departure.visits ?? []),
   );
   protected readonly boardingStops = computed(() => {
     const stops = this.stops();
@@ -231,7 +239,7 @@ export class CounterComponent implements OnInit, OnDestroy {
     try {
       const full = await this.api.invoke(getDeparture, { id });
       const stops = full.departure.stops ?? [];
-      const departed = new Set((full.departure.visits ?? []).filter((v) => v.seq != null && v.departed_at).map((v) => v.seq!));
+      const departed = leftStops(stops, full.departure.visits ?? []);
       const boarding = defaultBoarding(stops, this.auth.me()?.staff?.agency_id, departed);
       const alighting = Math.max(stops.length - 1, 1);
       // Plan et prix du tronçon vendu (sans arrêt intermédiaire : tout le trajet, déjà chargé).

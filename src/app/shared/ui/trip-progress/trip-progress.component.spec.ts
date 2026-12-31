@@ -65,6 +65,15 @@ describe('TripProgressComponent', () => {
     expect(el.querySelector('.alert')?.textContent).toContain('En route vers Gare de Bohicon');
   });
 
+  it('pause en route : pas un incident ; arrêt dépassé à sa place', async () => {
+    const pause: StopVisitView = { id: 'p', reason: 'pause', note: '15 min environ', arrived_at: at(8), departed_at: at(8, 15) };
+    const { el } = await setup(trip([left, pause, { id: 'v2', seq: 2, reason: 'planned', arrived_at: at(11) }]));
+    const names = [...el.querySelectorAll('.trip__name .strong')].map((e) => e.textContent);
+    expect(names).toEqual(['Gare de Cotonou', 'Pause', 'Gare de Bohicon', 'Gare de Parakou']);
+    expect(el.textContent).toContain('Passé sans arrêt');
+    expect(el.textContent).not.toContain('imprévu');
+  });
+
   it('sans réseau : garde les dernières informations et le signale', async () => {
     const { fixture, http, el, tick } = await setup(trip([left]));
     tick();

@@ -95,4 +95,9 @@ export interface BookingDetail {
    * Montant à payer
    */
   total_amount: number;
+
+  /**
+   * Liste de mes réservations : où en est le car (stopped : à l'arrêt ; arrived : arrêt de descente atteint)
+   */
+  trip_state?: 'scheduled' | 'boarding' | 'en_route' | 'stopped' | 'arrived' | 'cancelled';
 }

@@ -295,6 +295,8 @@ export type { RecordOnboardSales$Params as RecordOnboardSales$Params } from './f
 export { recordOnboardSales as recordOnboardSales } from './fn/agent-embarquement/record-onboard-sales';
 export type { ScanTicket$Params as ScanTicket$Params } from './fn/agent-embarquement/scan-ticket';
 export { scanTicket as scanTicket } from './fn/agent-embarquement/scan-ticket';
+export type { GetAgentOnboardSeats$Params as GetAgentOnboardSeats$Params } from './fn/agent-embarquement/get-agent-onboard-seats';
+export { getAgentOnboardSeats as getAgentOnboardSeats } from './fn/agent-embarquement/get-agent-onboard-seats';
 export type { AgentChangeDepartureStatus$Params as AgentChangeDepartureStatus$Params } from './fn/agent-embarquement/agent-change-departure-status';
 export { agentChangeDepartureStatus as agentChangeDepartureStatus } from './fn/agent-embarquement/agent-change-departure-status';
 export type { RecordStopEvents$Params as RecordStopEvents$Params } from './fn/agent-embarquement/record-stop-events';

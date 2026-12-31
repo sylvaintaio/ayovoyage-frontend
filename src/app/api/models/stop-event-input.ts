@@ -21,7 +21,7 @@ export interface StopEventInput {
    * Arrêt imprévu : précision ; départ : motif d'une attente plus longue que prévu
    */
   note?: string;
-  reason?: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'traffic' | 'other' | '';
+  reason?: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'dropoff' | 'pickup' | 'traffic' | 'other' | '';
 
   /**
    * Arrivée à un arrêt prévu ; absent : arrêt imprévu (reason obligatoire)

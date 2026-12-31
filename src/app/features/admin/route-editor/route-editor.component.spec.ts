@@ -32,5 +32,18 @@ describe('RouteEditorComponent', () => {
     (el.querySelector('input[value="grid"]') as HTMLInputElement).click();
     await settle(fixture);
     expect(el.textContent).toContain('Ajoutez des arrêts avec montée et descente');
+
+    // Arrêt ajouté avant le terminus, sans agence : on peut y monter et y descendre.
+    const boxes = (r: number) =>
+      [...el.querySelectorAll('.stops tbody tr')[r].querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map((b) => [b.checked, b.disabled]);
+    ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Ajouter un arrêt') as HTMLButtonElement).click();
+    await settle(fixture);
+    const select = el.querySelector('#re-p1') as HTMLSelectElement;
+    select.value = 'p2';
+    select.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    expect(boxes(0)).toEqual([[true, true], [false, true]]);
+    expect(boxes(1)).toEqual([[true, false], [true, false]]);
+    expect(boxes(2)).toEqual([[false, true], [true, true]]);
   });
 });

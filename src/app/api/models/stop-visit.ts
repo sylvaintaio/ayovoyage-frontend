@@ -19,7 +19,7 @@ export interface StopVisit {
    */
   mocked?: boolean;
   note?: string;
-  reason: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'traffic' | 'other';
+  reason: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'dropoff' | 'pickup' | 'traffic' | 'other';
 
   /**
    * Arrêt prévu (indice dans stops) ; absent : arrêt imprévu

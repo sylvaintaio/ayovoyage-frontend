@@ -41,5 +41,18 @@ describe('StopPointsComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelectorAll('.city').length).toBe(2);
     expect(el.textContent).toContain('Agence');
+
+    // Village absent de la liste : ajouté depuis le formulaire, puis choisi.
+    (el.querySelector('.head button') as HTMLButtonElement).click();
+    await settle(fixture);
+    const input = el.querySelector('[aria-label="Nouvelle ville ou village"]') as HTMLInputElement;
+    input.value = 'Kilibo';
+    input.dispatchEvent(new Event('input'));
+    ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Ajouter') as HTMLButtonElement).click();
+    const req = http.expectOne('/api/v1/admin/cities');
+    expect(req.request.body).toEqual({ name: 'Kilibo' });
+    req.flush({ id: 'k', name: 'Kilibo', slug: 'kilibo', country_code: 'BJ' });
+    await settle(fixture);
+    expect((el.querySelector('#sp-city') as HTMLSelectElement).value).toBe('k');
   });
 });
