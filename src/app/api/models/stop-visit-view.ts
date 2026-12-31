@@ -14,6 +14,11 @@ export interface StopVisitView {
    */
   mocked?: boolean;
   note?: string;
+
+  /**
+   * Heure de départ annoncée par le contrôleur (pause)
+   */
+  planned_departure_at?: string;
   reason: 'planned' | 'police' | 'breakdown' | 'puncture' | 'pause' | 'dropoff' | 'pickup' | 'traffic' | 'other';
 
   /**

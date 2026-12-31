@@ -14,6 +14,11 @@ export interface StopEventInput {
    */
   client_id: string;
   latitude?: number;
+
+  /**
+   * Départ annoncé, en minutes après at (arrival : durée de la pause ; par défaut celle de la ligne)
+   */
+  leave_in_minutes?: number;
   longitude?: number;
   mocked?: boolean;
 
@@ -27,7 +32,11 @@ export interface StopEventInput {
    * Arrivée à un arrêt prévu ; absent : arrêt imprévu (reason obligatoire)
    */
   seq?: number;
-  type: 'arrival' | 'departure';
+
+  /**
+   * leave_in : heure de départ annoncée ou décalée (leave_in_minutes) pour l'arrêt en cours
+   */
+  type: 'arrival' | 'departure' | 'leave_in';
 
   /**
    * Départ : client_id de l'arrivée correspondante (absent : dernier arrêt ouvert)

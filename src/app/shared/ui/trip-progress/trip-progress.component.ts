@@ -126,11 +126,6 @@ export class TripProgressComponent {
     const reached = Math.max(-1, ...(t?.visits ?? []).map((v) => v.seq ?? -1));
     return t?.stops.find((s) => s.seq > reached);
   });
-  /** Fin prévue de la pause en cours à un arrêt de la ligne. */
-  protected readonly pauseEnd = computed(() => {
-    const c = this.current();
-    return c?.stop?.pause_minutes && c.visit ? time(c.visit.arrived_at) + c.stop.pause_minutes * 60_000 : null;
-  });
   protected readonly boarding = computed(() => this.trip()?.stops.find((s) => s.seq === this.trip()?.boarding_seq));
   protected readonly started = computed(() => {
     const t = this.trip();
